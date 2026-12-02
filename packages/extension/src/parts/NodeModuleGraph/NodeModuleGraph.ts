@@ -304,7 +304,7 @@ interface TransformedModule {
   readonly source: string
 }
 
-const getTransformedModule = (
+const transformModule = (
   source: string,
   filename: string,
 ): TransformedModule => {
@@ -411,6 +411,55 @@ const getTransformedModule = (
   }
 }
 
+interface CachedModule {
+  readonly input: string
+  readonly size: number
+  readonly transformed: TransformedModule
+}
+
+const maximumCachedModules = 128
+const maximumCachedCodeUnits = 4 * 1024 * 1024
+const cache = {
+  codeUnits: 0,
+  modules: new Map<string, CachedModule>(),
+}
+
+const getTransformedModule = (
+  source: string,
+  filename: string,
+): TransformedModule => {
+  const cached = cache.modules.get(filename)
+  if (cached) {
+    cache.modules.delete(filename)
+    if (cached.input === source) {
+      cache.modules.set(filename, cached)
+      return cached.transformed
+    }
+    cache.codeUnits -= cached.size
+  }
+  const transformed = transformModule(source, filename)
+  const size =
+    filename.length +
+    source.length +
+    transformed.source.length +
+    transformed.dependencies.reduce(
+      (sum, specifier) => sum + specifier.length,
+      0,
+    )
+  if (size > maximumCachedCodeUnits) return transformed
+  while (
+    cache.modules.size >= maximumCachedModules ||
+    cache.codeUnits + size > maximumCachedCodeUnits
+  ) {
+    const oldest = cache.modules.keys().next().value!
+    cache.codeUnits -= cache.modules.get(oldest)!.size
+    cache.modules.delete(oldest)
+  }
+  cache.modules.set(filename, { input: source, size, transformed })
+  cache.codeUnits += size
+  return transformed
+}
+
 export const build = async (
   entries: Readonly<Record<string, string>>,
   fileSystem: FileSystem,
@@ -420,6 +469,8 @@ export const build = async (
     if (modules.has(id)) {
       return
     }
+    // Read current contents and resolve imports every time. Only reuse the
+    // parsing and transformation of identical source text.
     const transformed = getTransformedModule(await fileSystem.readFile(id), id)
     const dependencies: Record<string, string> = Object.create(null)
     modules.set(id, {
