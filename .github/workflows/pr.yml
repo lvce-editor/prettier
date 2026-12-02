@@ -7,9 +7,14 @@ on:
 
 jobs:
   pr:
+    name: pr (${{ matrix.checkLabel || matrix.os }})
     strategy:
       matrix:
-        os: [ubuntu-24.04, macos-14, windows-2022]
+        os: [ubuntu-24.04, macos-26, windows-2022]
+        include:
+          # Branch protection still requires the retired runner's check name.
+          - os: macos-26
+            checkLabel: macos-14
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
