@@ -1,4 +1,5 @@
-import { expect, test } from '@jest/globals'
+import { packages } from '@babel/standalone'
+import { expect, jest, test } from '@jest/globals'
 import {
   build,
   findPackageRoot,
@@ -173,4 +174,38 @@ test('build resolves literal dynamic imports', async () => {
   })
   expect(graph.modules[0].source).not.toContain('import(')
   expect(graph.modules[0].source).toContain('require(')
+})
+
+test('build reuses parsing for unchanged files and resolves changed dependencies', async () => {
+  const entry = '/workspace/cache-test/index.cjs'
+  const original = '/workspace/cache-test/original.cjs'
+  const replacement = '/workspace/cache-test/replacement.cjs'
+  const files = {
+    [entry]: 'module.exports = require("./original.cjs")',
+    [original]: 'module.exports = 42',
+    [replacement]: 'module.exports = 43',
+  }
+  const fileSystem = createFileSystem(files)
+  const entries = { main: entry }
+  const parse = jest.spyOn(packages.parser, 'parse')
+  try {
+    const first = await build(entries, fileSystem)
+    expect(parse).toHaveBeenCalledTimes(2)
+    expect(await build(entries, fileSystem)).toEqual(first)
+    expect(parse).toHaveBeenCalledTimes(2)
+
+    files[entry] = 'module.exports = require("./replacement.cjs")'
+    const changed = await build(entries, fileSystem)
+    expect(parse).toHaveBeenCalledTimes(4)
+    expect(changed.modules).toEqual([
+      {
+        dependencies: { './replacement.cjs': replacement },
+        id: entry,
+        source: files[entry],
+      },
+      { dependencies: {}, id: replacement, source: files[replacement] },
+    ])
+  } finally {
+    parse.mockRestore()
+  }
 })
