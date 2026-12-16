@@ -48,11 +48,14 @@ await esbuild.build({
   define: {
     PRETTIER_PATH_PREFIX: JSON.stringify('../../../node_modules/prettier'),
   },
+  chunkNames: 'formattingWorker-[name]-[hash]',
+  entryNames: '[name]',
   entryPoints: [path.join(extension, 'src', 'formattingWorkerMain.ts')],
   external: ['electron', 'node:*'],
   format: 'esm',
-  outfile: path.join(outdir, 'formattingWorkerMain.js'),
+  outdir,
   platform: 'browser',
   sourcemap: true,
+  splitting: true,
   target: 'esnext',
 })

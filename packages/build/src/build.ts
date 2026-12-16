@@ -105,8 +105,11 @@ const formattingWorkerBundle = await rollup({
   ],
 })
 
+// Babel for local Prettier modules is a separate chunk, loaded on demand.
 await formattingWorkerBundle.write({
-  file: join(root, 'dist', 'dist', 'formattingWorkerMain.js'),
+  chunkFileNames: 'formattingWorker-[name].js',
+  dir: join(root, 'dist', 'dist'),
+  entryFileNames: 'formattingWorkerMain.js',
   format: 'esm',
 })
 

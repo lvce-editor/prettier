@@ -5,7 +5,9 @@ import {
   type FileSystemWatchOptions,
 } from '@lvce-editor/api'
 import { ExtensionManagementWorker } from '@lvce-editor/rpc-registry'
+import type { TransformedModule } from '../src/parts/NodeModuleGraph/NodeModuleGraph.ts'
 import { create } from '../src/parts/ConfigCache/ConfigCache.ts'
+import { transformModule } from '../src/parts/TransformModule/TransformModule.ts'
 
 const close = jest.fn(async (_id: number) => {})
 const watch = jest.fn(
@@ -25,6 +27,10 @@ const cache = {
     load: () => Promise<number>,
   ): Promise<number> => state.cache.get(uri, load),
 }
+const transform = async (
+  source: string,
+  filename: string,
+): Promise<TransformedModule> => transformModule(source, filename)
 const handler = async (event: FileSystemWatchEvent): Promise<void> => {
   await handleExtensionManagementMessagePort({
     commandMap: {},
@@ -185,7 +191,13 @@ test('a repeated local formatting load avoids configuration stats and reads and 
   const readFile = jest.fn(async (path: string) => files[path])
   const fs = { exists, readFile }
   try {
-    const first = await graph.load('/workspace/src/test.js', fs, 'file://', uri)
+    const first = await graph.load(
+      '/workspace/src/test.js',
+      fs,
+      'file://',
+      uri,
+      transform,
+    )
     expect(first).toMatchObject({ request: { config: { semi: false } } })
     exists.mockClear()
     readFile.mockClear()
@@ -194,6 +206,7 @@ test('a repeated local formatting load avoids configuration stats and reads and 
       fs,
       'file://',
       uri,
+      transform,
     )
     expect(second).toEqual(first)
     expect(
@@ -211,7 +224,7 @@ test('a repeated local formatting load avoids configuration stats and reads and 
       uri: 'file:///workspace/src/.prettierrc',
     })
     expect(
-      await graph.load('/workspace/src/test.js', fs, 'file://', uri),
+      await graph.load('/workspace/src/test.js', fs, 'file://', uri, transform),
     ).toMatchObject({ request: { config: { semi: true } } })
     delete files['/workspace/src/.prettierrc']
     await handler({
@@ -219,7 +232,7 @@ test('a repeated local formatting load avoids configuration stats and reads and 
       uri: 'file:///workspace/src/.prettierrc',
     })
     expect(
-      await graph.load('/workspace/src/test.js', fs, 'file://', uri),
+      await graph.load('/workspace/src/test.js', fs, 'file://', uri, transform),
     ).toMatchObject({ request: { config: { semi: false } } })
   } finally {
     await graph.dispose()

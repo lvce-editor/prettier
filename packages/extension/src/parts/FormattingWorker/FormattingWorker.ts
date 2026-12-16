@@ -1,4 +1,5 @@
 import { createRpc } from '@lvce-editor/api'
+import type { TransformedModule } from '../NodeModuleGraph/NodeModuleGraph.ts'
 
 const workerUrl = new URL('formattingWorkerMain.js', import.meta.url).href
 
@@ -17,15 +18,28 @@ export const createFormattingWorker = (create: typeof createRpc) => {
     }
   }
 
-  return async (
-    uri: string,
-    content: string,
-    options: Record<string, unknown>,
-  ): Promise<string> => {
+  const getRpc = (): ReturnType<typeof createRpc> => {
     rpcPromise ||= createInternal()
-    const rpc = await rpcPromise
-    return rpc.invoke('Prettier.format', uri, content, options)
+    return rpcPromise
+  }
+
+  return {
+    format: async (
+      uri: string,
+      content: string,
+      options: Record<string, unknown>,
+    ): Promise<string> => {
+      const rpc = await getRpc()
+      return rpc.invoke('Prettier.format', uri, content, options)
+    },
+    transformModule: async (
+      source: string,
+      filename: string,
+    ): Promise<TransformedModule> => {
+      const rpc = await getRpc()
+      return rpc.invoke('Prettier.transformModule', source, filename)
+    },
   }
 }
 
-export const format = createFormattingWorker(createRpc)
+export const { format, transformModule } = createFormattingWorker(createRpc)
