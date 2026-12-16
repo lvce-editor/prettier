@@ -1,4 +1,5 @@
 import * as Format from '../Format/Format.ts'
+import * as FormatDuration from '../FormatDuration/FormatDuration.ts'
 import * as OutputChannel from '../OutputChannel/OutputChannel.ts'
 
 interface TextDocument {
@@ -26,7 +27,7 @@ export const format = async (
   const start = performance.now()
   const minimizedEdit = await Format.format(uri, text)
   const end = performance.now()
-  await OutputChannel.log(`took ${end - start} ms`)
+  await OutputChannel.log(`took ${FormatDuration.formatDuration(end - start)}`)
   if (!minimizedEdit) {
     return []
   }
