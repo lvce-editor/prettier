@@ -14,7 +14,6 @@ const context = await esbuild.context({
   },
   entryPoints: [
     entryPoint,
-    path.join(extension, 'src', 'formattingWorkerMain.ts'),
     path.join(
       root,
       'packages',
@@ -32,8 +31,29 @@ const context = await esbuild.context({
   target: 'esnext',
 })
 
-await context.rebuild()
-await context.watch()
+const formattingWorkerContext = await esbuild.context({
+  bundle: true,
+  chunkNames: 'formattingWorker-[name]-[hash]',
+  define: {
+    PRETTIER_PATH_PREFIX: JSON.stringify('../../../node_modules/prettier'),
+  },
+  entryNames: '[name]',
+  entryPoints: [path.join(extension, 'src', 'formattingWorkerMain.ts')],
+  external: ['electron', 'node:*'],
+  format: 'esm',
+  outdir,
+  platform: 'browser',
+  sourcemap: true,
+  splitting: true,
+  target: 'esnext',
+})
+
+const dispose = async () => {
+  await Promise.all([context.dispose(), formattingWorkerContext.dispose()])
+}
+
+await Promise.all([context.rebuild(), formattingWorkerContext.rebuild()])
+await Promise.all([context.watch(), formattingWorkerContext.watch()])
 
 const server = spawn(
   process.execPath,
@@ -61,7 +81,7 @@ const server = spawn(
 
 const stop = async () => {
   server.kill()
-  await context.dispose()
+  await dispose()
 }
 
 process.on('SIGINT', async () => {
@@ -75,6 +95,6 @@ process.on('SIGTERM', async () => {
 })
 
 server.on('exit', async (code) => {
-  await context.dispose()
+  await dispose()
   process.exit(code ?? 0)
 })

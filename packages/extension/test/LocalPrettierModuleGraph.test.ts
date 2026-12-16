@@ -1,6 +1,20 @@
 import { expect, test } from '@jest/globals'
 import type { FileSystem } from '../src/parts/NodeModuleGraph/NodeModuleGraph.ts'
-import { load } from '../src/parts/LocalPrettierModuleGraph/LocalPrettierModuleGraph.ts'
+import { load as loadGraph } from '../src/parts/LocalPrettierModuleGraph/LocalPrettierModuleGraph.ts'
+import { transformModule } from '../src/parts/TransformModule/TransformModule.ts'
+
+const load = (
+  filePath: string,
+  fileSystem: FileSystem,
+  cacheKeyNamespace = 'file://',
+): ReturnType<typeof loadGraph> =>
+  loadGraph(
+    filePath,
+    fileSystem,
+    cacheKeyNamespace,
+    undefined,
+    async (source, id) => transformModule(source, id),
+  )
 
 const createFileSystem = (
   files: Readonly<Record<string, string>>,

@@ -1,5 +1,6 @@
 import { exists, readFile } from '@lvce-editor/api'
 import * as ConfigCache from '../ConfigCache/ConfigCache.ts'
+import * as FormattingWorker from '../FormattingWorker/FormattingWorker.ts'
 import * as NodeModuleGraph from '../NodeModuleGraph/NodeModuleGraph.ts'
 import * as PluginModule from '../PluginModule/PluginModule.ts'
 import * as PrettierModuleId from '../PrettierModuleId/PrettierModuleId.ts'
@@ -276,6 +277,7 @@ export const load = async (
   fileSystem: NodeModuleGraph.FileSystem = defaultFileSystem,
   cacheKeyNamespace = 'file://',
   watchUri?: string,
+  transformModule: NodeModuleGraph.TransformModule = FormattingWorker.transformModule,
 ): Promise<LocalPrettierLoadResult> => {
   const normalizedFilePath = normalizePath(filePath)
   const packageRoot = await NodeModuleGraph.findPackageRoot(
@@ -328,7 +330,11 @@ export const load = async (
     if (config.entry) {
       entries.config = config.entry
     }
-    const graph = await NodeModuleGraph.build(entries, fileSystem)
+    const graph = await NodeModuleGraph.build(
+      entries,
+      fileSystem,
+      transformModule,
+    )
     return {
       request: {
         cacheKey: `${cacheKeyNamespace}\0${packageRoot}\0${config.path}\0${pluginEntries.join('\0')}`,

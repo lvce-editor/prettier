@@ -1,9 +1,9 @@
 import { expect, jest, test } from '@jest/globals'
 import { createFormattingWorker } from '../src/parts/FormattingWorker/FormattingWorker.ts'
 
-const invoke = jest.fn<(...args: any[]) => Promise<string>>()
+const invoke = jest.fn<(...args: any[]) => Promise<unknown>>()
 const createRpc = jest.fn<(...args: any[]) => Promise<any>>()
-const format = createFormattingWorker(createRpc)
+const { format, transformModule } = createFormattingWorker(createRpc)
 
 test('retries failed startup and shares the worker between concurrent requests', async () => {
   createRpc.mockRejectedValueOnce(new Error('startup failed'))
@@ -43,5 +43,19 @@ test('retries failed startup and shares the worker between concurrent requests',
   await expect(format('/test.js', '{', {})).rejects.toThrow('syntax error')
   invoke.mockResolvedValueOnce('let z = 3;\n')
   await expect(format('/test.js', 'let z=3', {})).resolves.toBe('let z = 3;\n')
+  expect(createRpc).toHaveBeenCalledTimes(2)
+})
+
+test('transforms local modules in the same formatting worker', async () => {
+  const transformed = { dependencies: ['./a.js'], source: 'require("./a.js")' }
+  invoke.mockResolvedValueOnce(transformed)
+  await expect(
+    transformModule('import "./a.js"', '/workspace/index.js'),
+  ).resolves.toBe(transformed)
+  expect(invoke).toHaveBeenLastCalledWith(
+    'Prettier.transformModule',
+    'import "./a.js"',
+    '/workspace/index.js',
+  )
   expect(createRpc).toHaveBeenCalledTimes(2)
 })

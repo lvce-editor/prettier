@@ -1,6 +1,4 @@
 /* eslint-disable sonarjs/cognitive-complexity */
-import { packages, transform } from '@babel/standalone'
-
 export interface FileSystem {
   readonly exists: (uri: string) => Promise<boolean>
   readonly readFile: (uri: string) => Promise<string>
@@ -299,117 +297,15 @@ export const resolveModule = async (
   return resolvePackageSubpath(packageRoot, subpath, fileSystem)
 }
 
-interface TransformedModule {
+export interface TransformedModule {
   readonly dependencies: readonly string[]
   readonly source: string
 }
 
-const transformModule = (
+export type TransformModule = (
   source: string,
   filename: string,
-): TransformedModule => {
-  if (filename.endsWith('.json')) {
-    JSON.parse(source)
-    return {
-      dependencies: [],
-      source: `module.exports = ${source}`,
-    }
-  }
-  const isTypeScript = /\.(?:cts|mts|ts)$/.test(filename)
-  const parserPlugins = isTypeScript
-    ? ['typescript']
-    : ['jsx', 'importAttributes']
-  const ast = packages.parser.parse(source, {
-    allowAwaitOutsideFunction: true,
-    plugins: parserPlugins as any,
-    sourceType: 'unambiguous',
-  })
-  const dependencies = new Set<string>()
-  let requiresTransform = isTypeScript
-  const seen = new WeakSet<object>()
-  const visit = (value: unknown): void => {
-    if (!value || typeof value !== 'object' || seen.has(value)) {
-      return
-    }
-    seen.add(value)
-    const node = value as Record<string, any>
-    if (
-      [
-        'ExportAllDeclaration',
-        'ExportDefaultDeclaration',
-        'ExportNamedDeclaration',
-        'ImportDeclaration',
-      ].includes(node.type)
-    ) {
-      if (typeof node.source?.value === 'string') {
-        dependencies.add(node.source.value)
-      }
-      requiresTransform = true
-    }
-    if (node.type === 'CallExpression' && node.callee?.type === 'Import') {
-      requiresTransform = true
-    }
-    if (node.type === 'ImportExpression') {
-      requiresTransform = true
-      if (typeof node.source?.value === 'string') {
-        dependencies.add(node.source.value)
-      }
-    }
-    if (
-      node.type === 'CallExpression' &&
-      node.arguments?.length === 1 &&
-      typeof node.arguments[0]?.value === 'string' &&
-      ((node.callee?.type === 'Identifier' && node.callee.name === 'require') ||
-        node.callee?.type === 'Import')
-    ) {
-      dependencies.add(node.arguments[0].value)
-    }
-    for (const child of Object.values(node)) {
-      if (Array.isArray(child)) {
-        for (const item of child) {
-          visit(item)
-        }
-      } else {
-        visit(child)
-      }
-    }
-  }
-  visit(ast)
-  if (!requiresTransform) {
-    return {
-      dependencies: [...dependencies],
-      source,
-    }
-  }
-  const plugins: any[] = [
-    'transform-modules-commonjs',
-    'transform-dynamic-import',
-  ]
-  if (isTypeScript) {
-    plugins.unshift([
-      'transform-typescript',
-      {
-        allowDeclareFields: true,
-      },
-    ])
-  }
-  const result = transform(source, {
-    filename,
-    parserOpts: {
-      allowAwaitOutsideFunction: true,
-      plugins: parserPlugins as any,
-    },
-    plugins,
-    sourceType: 'unambiguous',
-  })
-  if (typeof result.code !== 'string') {
-    throw new TypeError(`Failed to transform ${filename}`)
-  }
-  return {
-    dependencies: [...dependencies],
-    source: result.code,
-  }
-}
+) => Promise<TransformedModule>
 
 interface CachedModule {
   readonly input: string
@@ -424,20 +320,30 @@ const cache = {
   modules: new Map<string, CachedModule>(),
 }
 
-const getTransformedModule = (
+const deleteCachedModule = (filename: string): void => {
+  const cached = cache.modules.get(filename)
+  if (!cached) {
+    return
+  }
+  cache.modules.delete(filename)
+  cache.codeUnits -= cached.size
+}
+
+const getTransformedModule = async (
   source: string,
   filename: string,
-): TransformedModule => {
+  transformModule: TransformModule,
+): Promise<TransformedModule> => {
   const cached = cache.modules.get(filename)
-  if (cached) {
+  if (cached?.input === source) {
     cache.modules.delete(filename)
-    if (cached.input === source) {
-      cache.modules.set(filename, cached)
-      return cached.transformed
-    }
-    cache.codeUnits -= cached.size
+    cache.modules.set(filename, cached)
+    return cached.transformed
   }
-  const transformed = transformModule(source, filename)
+  deleteCachedModule(filename)
+  const transformed = await transformModule(source, filename)
+  // A concurrent build may have cached this file while the worker was busy.
+  deleteCachedModule(filename)
   const size =
     filename.length +
     source.length +
@@ -452,8 +358,7 @@ const getTransformedModule = (
     cache.codeUnits + size > maximumCachedCodeUnits
   ) {
     const oldest = cache.modules.keys().next().value!
-    cache.codeUnits -= cache.modules.get(oldest)!.size
-    cache.modules.delete(oldest)
+    deleteCachedModule(oldest)
   }
   cache.modules.set(filename, { input: source, size, transformed })
   cache.codeUnits += size
@@ -463,6 +368,7 @@ const getTransformedModule = (
 export const build = async (
   entries: Readonly<Record<string, string>>,
   fileSystem: FileSystem,
+  transformModule: TransformModule,
 ): Promise<NodeModuleGraph> => {
   const modules = new Map<string, NodeModule>()
   const load = async (id: string): Promise<void> => {
@@ -471,7 +377,11 @@ export const build = async (
     }
     // Read current contents and resolve imports every time. Only reuse the
     // parsing and transformation of identical source text.
-    const transformed = getTransformedModule(await fileSystem.readFile(id), id)
+    const transformed = await getTransformedModule(
+      await fileSystem.readFile(id),
+      id,
+      transformModule,
+    )
     const dependencies: Record<string, string> = Object.create(null)
     modules.set(id, {
       dependencies,

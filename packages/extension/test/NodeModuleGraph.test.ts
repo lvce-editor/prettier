@@ -1,12 +1,25 @@
 import { packages } from '@babel/standalone'
 import { expect, jest, test } from '@jest/globals'
 import {
-  build,
+  build as buildGraph,
   findPackageRoot,
   resolveModule,
   resolvePackageSubpath,
   type FileSystem,
+  type NodeModuleGraph,
+  type TransformedModule,
 } from '../src/parts/NodeModuleGraph/NodeModuleGraph.ts'
+import { transformModule } from '../src/parts/TransformModule/TransformModule.ts'
+
+const transform = async (
+  source: string,
+  filename: string,
+): Promise<TransformedModule> => transformModule(source, filename)
+
+const build = (
+  entries: Readonly<Record<string, string>>,
+  fileSystem: FileSystem,
+): Promise<NodeModuleGraph> => buildGraph(entries, fileSystem, transform)
 
 const createFileSystem = (
   files: Readonly<Record<string, string>>,
