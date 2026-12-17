@@ -24,18 +24,11 @@ export const createFormattingWorker = (create: typeof createRpc) => {
   }
 
   return {
-    format: async (
-      uri: string,
-      content: string,
-      options: Record<string, unknown>,
-    ): Promise<string> => {
+    format: async (uri: string, content: string, options: Record<string, unknown>): Promise<string> => {
       const rpc = await getRpc()
       return rpc.invoke('Prettier.format', uri, content, options)
     },
-    transformModule: async (
-      source: string,
-      filename: string,
-    ): Promise<TransformedModule> => {
+    transformModule: async (source: string, filename: string): Promise<TransformedModule> => {
       const rpc = await getRpc()
       return rpc.invoke('Prettier.transformModule', source, filename)
     },

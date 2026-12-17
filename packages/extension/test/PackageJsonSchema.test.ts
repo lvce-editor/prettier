@@ -18,9 +18,7 @@ describe('package.json schema contribution', () => {
   })
 
   test('describes common boolean, integer, and enum options', async () => {
-    const schema = await readJson(
-      join(extensionRoot, 'schemas', 'package.schema.json'),
-    )
+    const schema = await readJson(join(extensionRoot, 'schemas', 'package.schema.json'))
     const { properties } = schema.properties.prettier
     expect(properties.semi).toMatchObject({ type: 'boolean' })
     expect(properties.singleQuote).toMatchObject({ type: 'boolean' })

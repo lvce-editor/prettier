@@ -4,13 +4,7 @@ export const name = 'prettier.ignore-extension-glob'
 
 // export const skip = 1
 
-export const test: Test = async ({
-  Editor,
-  expect,
-  FileSystem,
-  Locator,
-  Main,
-}) => {
+export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/.prettierignore`, `*.generated.js`)

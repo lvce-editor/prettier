@@ -2,13 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'prettier.local-default-export'
 
-export const test: Test = async ({
-  Editor,
-  expect,
-  FileSystem,
-  Locator,
-  Main,
-}) => {
+export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main }) => {
   const tmpDir = await FileSystem.getTmpDir({ scheme: 'file' })
   const moduleRoot = `${tmpDir}/node_modules/prettier`
   await FileSystem.mkdir(moduleRoot)

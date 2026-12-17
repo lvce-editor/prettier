@@ -5,10 +5,7 @@ export const name = 'prettier.format-graphql-mutation'
 export const test: Test = async ({ Editor, FileSystem, Main }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
-  await FileSystem.writeFile(
-    `${tmpDir}/test.gql`,
-    'mutation UpdateUser($id:ID!,$name:String!){updateUser(id:$id,name:$name){id name}}',
-  )
+  await FileSystem.writeFile(`${tmpDir}/test.gql`, 'mutation UpdateUser($id:ID!,$name:String!){updateUser(id:$id,name:$name){id name}}')
   await Main.openUri(`${tmpDir}/test.gql`)
 
   // act

@@ -2,8 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'prettier.format-html-comment'
 
-const input =
-  '<main><!-- primary content --><section><h2>Title</h2><p>Text</p></section></main>'
+const input = '<main><!-- primary content --><section><h2>Title</h2><p>Text</p></section></main>'
 const expected = `<main>
   <!-- primary content -->
   <section>

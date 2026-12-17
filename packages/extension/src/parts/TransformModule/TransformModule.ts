@@ -4,10 +4,7 @@ import type { TransformedModule } from '../NodeModuleGraph/NodeModuleGraph.ts'
 
 // Babel is large: keep it out of the extension host bundle and load it only
 // in the formatting worker when a workspace Prettier needs transforming.
-export const transformModule = (
-  source: string,
-  filename: string,
-): TransformedModule => {
+export const transformModule = (source: string, filename: string): TransformedModule => {
   if (filename.endsWith('.json')) {
     JSON.parse(source)
     return {
@@ -16,9 +13,7 @@ export const transformModule = (
     }
   }
   const isTypeScript = /\.(?:cts|mts|ts)$/.test(filename)
-  const parserPlugins = isTypeScript
-    ? ['typescript']
-    : ['jsx', 'importAttributes']
+  const parserPlugins = isTypeScript ? ['typescript'] : ['jsx', 'importAttributes']
   const ast = packages.parser.parse(source, {
     allowAwaitOutsideFunction: true,
     plugins: parserPlugins as any,
@@ -33,14 +28,7 @@ export const transformModule = (
     }
     seen.add(value)
     const node = value as Record<string, any>
-    if (
-      [
-        'ExportAllDeclaration',
-        'ExportDefaultDeclaration',
-        'ExportNamedDeclaration',
-        'ImportDeclaration',
-      ].includes(node.type)
-    ) {
+    if (['ExportAllDeclaration', 'ExportDefaultDeclaration', 'ExportNamedDeclaration', 'ImportDeclaration'].includes(node.type)) {
       if (typeof node.source?.value === 'string') {
         dependencies.add(node.source.value)
       }
@@ -59,8 +47,7 @@ export const transformModule = (
       node.type === 'CallExpression' &&
       node.arguments?.length === 1 &&
       typeof node.arguments[0]?.value === 'string' &&
-      ((node.callee?.type === 'Identifier' && node.callee.name === 'require') ||
-        node.callee?.type === 'Import')
+      ((node.callee?.type === 'Identifier' && node.callee.name === 'require') || node.callee?.type === 'Import')
     ) {
       dependencies.add(node.arguments[0].value)
     }
@@ -81,10 +68,7 @@ export const transformModule = (
       source,
     }
   }
-  const plugins: any[] = [
-    'transform-modules-commonjs',
-    'transform-dynamic-import',
-  ]
+  const plugins: any[] = ['transform-modules-commonjs', 'transform-dynamic-import']
   if (isTypeScript) {
     plugins.unshift([
       'transform-typescript',

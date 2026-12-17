@@ -4,9 +4,7 @@ import { dirname } from '../PrettierIgnore/Dirname/Dirname.ts'
 import { getAncestorDirectories } from '../PrettierIgnore/GetAncestorDirectories/GetAncestorDirectories.ts'
 import { join } from '../PrettierIgnore/Join/Join.ts'
 
-const resolveUncached = async (
-  uri: string,
-): Promise<Record<string, unknown>> => {
+const resolveUncached = async (uri: string): Promise<Record<string, unknown>> => {
   const url = uri.includes('://') ? new URL(uri) : undefined
   const path = url ? url.pathname : uri.replaceAll('\\', '/')
   const directories = getAncestorDirectories(dirname(path)).toReversed()
@@ -24,9 +22,7 @@ const resolveUncached = async (
       continue
     }
     if (!prettier || typeof prettier !== 'object' || Array.isArray(prettier)) {
-      throw new Error(
-        `Expected a Prettier configuration object in ${packageUri}`,
-      )
+      throw new Error(`Expected a Prettier configuration object in ${packageUri}`)
     }
     return prettier
   }
@@ -37,10 +33,7 @@ const cache = ConfigCache.create<Record<string, unknown>>(['package.json'])
 
 export const dispose = async (): Promise<void> => cache.dispose()
 
-export const resolvePackageConfig = async (
-  uri: string,
-  enabled = false,
-): Promise<Record<string, unknown>> => {
+export const resolvePackageConfig = async (uri: string, enabled = false): Promise<Record<string, unknown>> => {
   const url = new URL('file:///')
   url.pathname = uri.replaceAll('\\', '/').replace(/^([A-Za-z]:)/, '/$1')
   const documentUri = uri.includes('://') ? uri : url.href

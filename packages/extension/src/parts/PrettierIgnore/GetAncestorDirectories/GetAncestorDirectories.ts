@@ -1,6 +1,4 @@
-export const getAncestorDirectories = (
-  directory: string,
-): readonly string[] => {
+export const getAncestorDirectories = (directory: string): readonly string[] => {
   if (!directory) {
     return ['']
   }

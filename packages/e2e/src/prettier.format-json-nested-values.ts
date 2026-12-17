@@ -5,10 +5,7 @@ export const name = 'prettier.format-json-nested-values'
 export const test: Test = async ({ Editor, FileSystem, Main }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
-  await FileSystem.writeFile(
-    `${tmpDir}/test.json`,
-    '{"name":"app","scripts":{"test":"node test.js"},"keywords":["editor","format"]}',
-  )
+  await FileSystem.writeFile(`${tmpDir}/test.json`, '{"name":"app","scripts":{"test":"node test.js"},"keywords":["editor","format"]}')
   await Main.openUri(`${tmpDir}/test.json`)
 
   // act

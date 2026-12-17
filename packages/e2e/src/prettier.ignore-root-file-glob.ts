@@ -4,14 +4,7 @@ export const name = 'prettier.ignore-root-file-glob'
 
 // export const skip = 1
 
-export const test: Test = async ({
-  Editor,
-  expect,
-  FileSystem,
-  Locator,
-  Main,
-  Workspace,
-}) => {
+export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Workspace }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/.prettierignore`, `ignored.js`)

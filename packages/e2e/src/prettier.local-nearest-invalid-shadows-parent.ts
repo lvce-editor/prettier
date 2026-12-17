@@ -2,13 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'prettier.local-nearest-invalid-shadows-parent'
 
-export const test: Test = async ({
-  Editor,
-  expect,
-  FileSystem,
-  Locator,
-  Main,
-}) => {
+export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main }) => {
   const tmpDir = await FileSystem.getTmpDir({ scheme: 'file' })
   const packageJson = JSON.stringify({
     exports: './index.js',
@@ -26,10 +20,7 @@ export const format = async () => 'parent prettier'`,
   const nearestModule = `${tmpDir}/packages/app/node_modules/prettier`
   await FileSystem.mkdir(nearestModule)
   await FileSystem.writeFile(`${nearestModule}/package.json`, packageJson)
-  await FileSystem.writeFile(
-    `${nearestModule}/index.js`,
-    `export const version = '3.7.0'`,
-  )
+  await FileSystem.writeFile(`${nearestModule}/index.js`, `export const version = '3.7.0'`)
   const uri = `${tmpDir}/packages/app/src/test.js`
   await FileSystem.mkdir(`${tmpDir}/packages/app/src`)
   await FileSystem.writeFile(uri, `let  x=1`)

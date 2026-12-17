@@ -1,8 +1,4 @@
-import {
-  createFileSystemWatcher,
-  getPlatform,
-  type FileSystemWatcher,
-} from '@lvce-editor/api'
+import { createFileSystemWatcher, getPlatform, type FileSystemWatcher } from '@lvce-editor/api'
 
 interface Entry<T> {
   disabled: boolean
@@ -21,9 +17,7 @@ interface Cache<T> {
 // Bound resources when formatting documents from many unrelated folders.
 const maximumEntries = 32
 
-const closeWatcher = async (
-  watcher: FileSystemWatcher | undefined,
-): Promise<void> => {
+const closeWatcher = async (watcher: FileSystemWatcher | undefined): Promise<void> => {
   try {
     await watcher?.dispose()
   } catch {
@@ -55,19 +49,13 @@ const getRoots = (directory: string): readonly string[] => {
   }
 }
 
-const startWatching = async <T>(
-  entry: Entry<T>,
-  directory: string,
-  fileNames: readonly string[],
-): Promise<void> => {
+const startWatching = async <T>(entry: Entry<T>, directory: string, fileNames: readonly string[]): Promise<void> => {
   const roots = getRoots(directory)
   const names = new Set(fileNames)
   // Observe ancestor replacement too: a watch on a removed directory cannot
   // safely cache lookups after that directory is recreated.
   const directoryNames = roots
-    .map((root) =>
-      decodeURIComponent(new URL(root).pathname.split('/').at(-2) || ''),
-    )
+    .map((root) => decodeURIComponent(new URL(root).pathname.split('/').at(-2) || ''))
     .filter((name) => name && !name.endsWith(':'))
   const childNames = [...new Set([...fileNames, ...directoryNames])]
   try {
@@ -75,24 +63,21 @@ const startWatching = async <T>(
       entry.disabled = true
       return
     }
-    entry.watcher = await createFileSystemWatcher(
-      { childNames, recursive: false, roots },
-      async (event) => {
-        if (event.error || event.eventName === 'error') {
-          entry.disabled = true
-          invalidate(entry)
-          await closeWatcher(entry.watcher)
-          return
-        }
-        const url = new URL(event.uri)
-        const name = decodeURIComponent(url.pathname.split('/').at(-1) || '')
-        if (roots.includes(url.href.replace(/\/?$/, '/'))) {
-          entry.disabled = true
-          invalidate(entry)
-          await closeWatcher(entry.watcher)
-        } else if (names.has(name)) invalidate(entry)
-      },
-    )
+    entry.watcher = await createFileSystemWatcher({ childNames, recursive: false, roots }, async (event) => {
+      if (event.error || event.eventName === 'error') {
+        entry.disabled = true
+        invalidate(entry)
+        await closeWatcher(entry.watcher)
+        return
+      }
+      const url = new URL(event.uri)
+      const name = decodeURIComponent(url.pathname.split('/').at(-1) || '')
+      if (roots.includes(url.href.replace(/\/?$/, '/'))) {
+        entry.disabled = true
+        invalidate(entry)
+        await closeWatcher(entry.watcher)
+      } else if (names.has(name)) invalidate(entry)
+    })
     if (entry.disabled) await closeWatcher(entry.watcher)
   } catch {
     // Missing directories, web hosts and older backends cannot safely cache.
@@ -100,10 +85,7 @@ const startWatching = async <T>(
   }
 }
 
-const loadValue = async <T>(
-  entry: Entry<T>,
-  load: () => Promise<T>,
-): Promise<T> => {
+const loadValue = async <T>(entry: Entry<T>, load: () => Promise<T>): Promise<T> => {
   await entry.pending
   if (entry.disabled) return load()
   if (entry.value) return entry.value.result
@@ -136,10 +118,7 @@ export const create = <T>(fileNames: readonly string[]): Cache<T> => {
     entries.clear()
     await Promise.all(previous.map(disposeEntry))
   }
-  const get = async (
-    uri: string | undefined,
-    load: () => Promise<T>,
-  ): Promise<T> => {
+  const get = async (uri: string | undefined, load: () => Promise<T>): Promise<T> => {
     if (!uri?.startsWith('file://')) return load()
     const directory = new URL('.', uri).href
     let entry = entries.get(directory)

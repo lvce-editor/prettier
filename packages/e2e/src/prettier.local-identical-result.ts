@@ -4,13 +4,7 @@ export const name = 'prettier.local-identical-result'
 
 const input = `const already = true;`
 
-export const test: Test = async ({
-  Editor,
-  expect,
-  FileSystem,
-  Locator,
-  Main,
-}) => {
+export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main }) => {
   const tmpDir = await FileSystem.getTmpDir({ scheme: 'file' })
   const moduleRoot = `${tmpDir}/node_modules/prettier`
   await FileSystem.mkdir(moduleRoot)

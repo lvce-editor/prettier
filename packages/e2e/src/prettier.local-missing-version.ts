@@ -2,13 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'prettier.local-missing-version'
 
-export const test: Test = async ({
-  Editor,
-  expect,
-  FileSystem,
-  Locator,
-  Main,
-}) => {
+export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main }) => {
   const tmpDir = await FileSystem.getTmpDir({ scheme: 'file' })
   const moduleRoot = `${tmpDir}/node_modules/prettier`
   await FileSystem.mkdir(moduleRoot)
@@ -20,10 +14,7 @@ export const test: Test = async ({
       type: 'module',
     }),
   )
-  await FileSystem.writeFile(
-    `${moduleRoot}/index.js`,
-    `export const format = async () => 'missing version'`,
-  )
+  await FileSystem.writeFile(`${moduleRoot}/index.js`, `export const format = async () => 'missing version'`)
   const uri = `${tmpDir}/test.js`
   await FileSystem.writeFile(uri, `let  x=1`)
   await Main.openUri(uri)

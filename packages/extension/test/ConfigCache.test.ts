@@ -1,44 +1,27 @@
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals'
-import {
-  handleExtensionManagementMessagePort,
-  type FileSystemWatchEvent,
-  type FileSystemWatchOptions,
-} from '@lvce-editor/api'
+import { handleExtensionManagementMessagePort, type FileSystemWatchEvent, type FileSystemWatchOptions } from '@lvce-editor/api'
 import { ExtensionManagementWorker } from '@lvce-editor/rpc-registry'
 import type { TransformedModule } from '../src/parts/NodeModuleGraph/NodeModuleGraph.ts'
 import { create } from '../src/parts/ConfigCache/ConfigCache.ts'
 import { transformModule } from '../src/parts/TransformModule/TransformModule.ts'
 
 const close = jest.fn(async (_id: number) => {})
-const watch = jest.fn(
-  async (_id: number, _options: FileSystemWatchOptions) => {},
-)
+const watch = jest.fn(async (_id: number, _options: FileSystemWatchOptions) => {})
 const state = {
   cache: create<number>(['.prettierrc', 'package.json']),
-  mock: undefined as
-    | ReturnType<typeof ExtensionManagementWorker.registerMockRpc>
-    | undefined,
+  mock: undefined as ReturnType<typeof ExtensionManagementWorker.registerMockRpc> | undefined,
   platform: 2,
 }
 const cache = {
   dispose: (): Promise<void> => state.cache.dispose(),
-  get: (
-    uri: string | undefined,
-    load: () => Promise<number>,
-  ): Promise<number> => state.cache.get(uri, load),
+  get: (uri: string | undefined, load: () => Promise<number>): Promise<number> => state.cache.get(uri, load),
 }
-const transform = async (
-  source: string,
-  filename: string,
-): Promise<TransformedModule> => transformModule(source, filename)
+const transform = async (source: string, filename: string): Promise<TransformedModule> => transformModule(source, filename)
 const handler = async (event: FileSystemWatchEvent): Promise<void> => {
   await handleExtensionManagementMessagePort({
     commandMap: {},
     createMessagePortRpcClient: async ({ commandMap }) => {
-      const invoke = commandMap['ExtensionApi.handleFileWatcherEvent'] as (
-        id: number,
-        event: FileSystemWatchEvent,
-      ) => Promise<void>
+      const invoke = commandMap['ExtensionApi.handleFileWatcherEvent'] as (id: number, event: FileSystemWatchEvent) => Promise<void>
       await invoke(watch.mock.calls.at(-1)![0], event)
     },
     port: null as unknown as MessagePort,
@@ -101,10 +84,7 @@ test('invalidates on package configuration and directory removal', async () => {
 
 test('does not restore a stale result when a config changes during discovery', async () => {
   const deferred = Promise.withResolvers<number>()
-  const load = jest
-    .fn<() => Promise<number>>()
-    .mockReturnValueOnce(deferred.promise)
-    .mockResolvedValue(2)
+  const load = jest.fn<() => Promise<number>>().mockReturnValueOnce(deferred.promise).mockResolvedValue(2)
   const pending = cache.get(uri, load)
   while (load.mock.calls.length === 0) await Promise.resolve()
   await handler({ eventName: 'change', uri: 'file:///workspace/.prettierrc' })
@@ -169,71 +149,41 @@ test('deactivation disposes subscriptions and clears cached values', async () =>
 })
 
 test('bounds watcher registrations across unrelated document folders', async () => {
-  for (let i = 0; i < 40; i++)
-    await cache.get(`file:///workspace/${i}/test.js`, async () => i)
+  for (let i = 0; i < 40; i++) await cache.get(`file:///workspace/${i}/test.js`, async () => i)
   expect(close).toHaveBeenCalledTimes(8)
 })
 
 test('a repeated local formatting load avoids configuration stats and reads and observes new nearer configs', async () => {
-  const graph =
-    await import('../src/parts/LocalPrettierModuleGraph/LocalPrettierModuleGraph.ts')
+  const graph = await import('../src/parts/LocalPrettierModuleGraph/LocalPrettierModuleGraph.ts')
   const files: Record<string, string> = {
     '/workspace/.prettierrc': '{"semi":false}',
     '/workspace/node_modules/prettier/package.json': '{"name":"prettier"}',
-    '/workspace/node_modules/prettier/standalone.js':
-      'module.exports = { version: "3.6.0", format() {} }',
+    '/workspace/node_modules/prettier/standalone.js': 'module.exports = { version: "3.6.0", format() {} }',
   }
-  const exists = jest.fn(
-    async (path: string) =>
-      path in files ||
-      Object.keys(files).some((name) => name.startsWith(`${path}/`)),
-  )
+  const exists = jest.fn(async (path: string) => path in files || Object.keys(files).some((name) => name.startsWith(`${path}/`)))
   const readFile = jest.fn(async (path: string) => files[path])
   const fs = { exists, readFile }
   try {
-    const first = await graph.load(
-      '/workspace/src/test.js',
-      fs,
-      'file://',
-      uri,
-      transform,
-    )
+    const first = await graph.load('/workspace/src/test.js', fs, 'file://', uri, transform)
     expect(first).toMatchObject({ request: { config: { semi: false } } })
     exists.mockClear()
     readFile.mockClear()
-    const second = await graph.load(
-      '/workspace/src/test.js',
-      fs,
-      'file://',
-      uri,
-      transform,
-    )
+    const second = await graph.load('/workspace/src/test.js', fs, 'file://', uri, transform)
     expect(second).toEqual(first)
-    expect(
-      exists.mock.calls.filter(
-        ([path]) =>
-          path.includes('prettierrc') || path.includes('prettier.config'),
-      ),
-    ).toHaveLength(0)
-    expect(
-      readFile.mock.calls.some(([path]) => path === '/workspace/.prettierrc'),
-    ).toBe(false)
+    expect(exists.mock.calls.filter(([path]) => path.includes('prettierrc') || path.includes('prettier.config'))).toHaveLength(0)
+    expect(readFile.mock.calls.some(([path]) => path === '/workspace/.prettierrc')).toBe(false)
     files['/workspace/src/.prettierrc'] = '{"semi":true}'
     await handler({
       eventName: 'create',
       uri: 'file:///workspace/src/.prettierrc',
     })
-    expect(
-      await graph.load('/workspace/src/test.js', fs, 'file://', uri, transform),
-    ).toMatchObject({ request: { config: { semi: true } } })
+    expect(await graph.load('/workspace/src/test.js', fs, 'file://', uri, transform)).toMatchObject({ request: { config: { semi: true } } })
     delete files['/workspace/src/.prettierrc']
     await handler({
       eventName: 'delete',
       uri: 'file:///workspace/src/.prettierrc',
     })
-    expect(
-      await graph.load('/workspace/src/test.js', fs, 'file://', uri, transform),
-    ).toMatchObject({ request: { config: { semi: false } } })
+    expect(await graph.load('/workspace/src/test.js', fs, 'file://', uri, transform)).toMatchObject({ request: { config: { semi: false } } })
   } finally {
     await graph.dispose()
   }

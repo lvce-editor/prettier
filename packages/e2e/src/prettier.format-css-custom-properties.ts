@@ -2,8 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'prettier.format-css-custom-properties'
 
-const input =
-  ':root{--brand-color:#336699;--spacing-unit:8px}.button{color:var(--brand-color);margin:var(--spacing-unit)}'
+const input = ':root{--brand-color:#336699;--spacing-unit:8px}.button{color:var(--brand-color);margin:var(--spacing-unit)}'
 const expected = `:root {
   --brand-color: #336699;
   --spacing-unit: 8px;

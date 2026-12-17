@@ -2,8 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'prettier.format-javascript-async-function'
 
-const input =
-  'async function load(){const result=await fetch("/api");return result.json()}'
+const input = 'async function load(){const result=await fetch("/api");return result.json()}'
 const expected = `async function load() {
   const result = await fetch("/api");
   return result.json();

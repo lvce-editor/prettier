@@ -10,13 +10,7 @@ import { copyPrettier } from './copyPrettier.ts'
 import { root } from './root.ts'
 
 const extension = path.join(root, 'packages', 'extension')
-const sandboxWorker = path.join(
-  root,
-  'packages',
-  'nodejs-sandbox-worker',
-  'src',
-  'nodejsSandboxWorkerMain.ts',
-)
+const sandboxWorker = path.join(root, 'packages', 'nodejs-sandbox-worker', 'src', 'nodejsSandboxWorkerMain.ts')
 const require = createRequire(import.meta.url)
 const commonjs = require('@rollup/plugin-commonjs') as () => Plugin
 
@@ -27,14 +21,8 @@ fs.mkdirSync(path.join(root, 'dist', 'media'))
 fs.mkdirSync(path.join(root, 'dist', 'schemas'))
 
 fs.copyFileSync(join(root, 'README.md'), join(root, 'dist', 'README.md'))
-fs.copyFileSync(
-  join(extension, 'media', 'icon.png'),
-  join(root, 'dist', 'media', 'icon.png'),
-)
-fs.copyFileSync(
-  join(extension, 'extension.json'),
-  join(root, 'dist', 'extension.json'),
-)
+fs.copyFileSync(join(extension, 'media', 'icon.png'), join(root, 'dist', 'media', 'icon.png'))
+fs.copyFileSync(join(extension, 'extension.json'), join(root, 'dist', 'extension.json'))
 fs.cpSync(join(extension, 'schemas'), join(root, 'dist', 'schemas'), {
   recursive: true,
 })

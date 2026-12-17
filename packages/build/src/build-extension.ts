@@ -4,13 +4,7 @@ import path from 'node:path'
 import { root } from './root.ts'
 
 const extension = path.join(root, 'packages', 'extension')
-const sandboxWorker = path.join(
-  root,
-  'packages',
-  'nodejs-sandbox-worker',
-  'src',
-  'nodejsSandboxWorkerMain.ts',
-)
+const sandboxWorker = path.join(root, 'packages', 'nodejs-sandbox-worker', 'src', 'nodejsSandboxWorkerMain.ts')
 const entryPoint = path.join(extension, 'src', 'prettierMain.ts')
 const outdir = path.join(extension, 'dist')
 const outfile = path.join(outdir, 'prettierMain.js')

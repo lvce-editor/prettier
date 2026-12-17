@@ -5,10 +5,7 @@ export const name = 'prettier.format-markdown-list'
 export const test: Test = async ({ Editor, FileSystem, Main }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
-  await FileSystem.writeFile(
-    `${tmpDir}/test.md`,
-    '# Todo\n\n*   first\n* second',
-  )
+  await FileSystem.writeFile(`${tmpDir}/test.md`, '# Todo\n\n*   first\n* second')
   await Main.openUri(`${tmpDir}/test.md`)
 
   // act

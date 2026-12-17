@@ -2,27 +2,22 @@ import { expect, test } from '@jest/globals'
 import { FileSystemWorker } from '@lvce-editor/rpc-registry'
 import { resolvePackageConfig } from '../src/parts/ResolvePackageConfig/ResolvePackageConfig.ts'
 
-for (const root of [
-  '/sample',
-  'memfs:///sample',
-  'memfs://workspace/sample',
-  'file:///sample',
-]) {
+for (const root of ['/sample', 'memfs:///sample', 'memfs://workspace/sample', 'file:///sample']) {
   test(`finds package settings for ${root} without a local Prettier installation`, async () => {
     using mockRpc = FileSystemWorker.registerMockRpc({
       'FileSystem.readFile': async (uri: string) => {
         if (uri === `${root}/package.json`) {
           return JSON.stringify({
-            prettier: { semi: false, singleQuote: true, printWidth: 150 },
+            prettier: { printWidth: 150, semi: false, singleQuote: true },
           })
         }
         throw new Error('File not found')
       },
     })
     expect(await resolvePackageConfig(`${root}/src/main.ts`)).toEqual({
+      printWidth: 150,
       semi: false,
       singleQuote: true,
-      printWidth: 150,
     })
     expect(mockRpc.invocations).toEqual([
       ['FileSystem.readFile', `${root}/src/package.json`],
@@ -35,8 +30,7 @@ test('uses the nearest configuration and reads updated settings on the next form
   let semi = false
   using mockRpc = FileSystemWorker.registerMockRpc({
     'FileSystem.readFile': async (uri: string) => {
-      if (uri === 'memfs:///sample/src/package.json')
-        return JSON.stringify({ prettier: { semi } })
+      if (uri === 'memfs:///sample/src/package.json') return JSON.stringify({ prettier: { semi } })
       throw new Error('Unexpected parent lookup')
     },
   })
@@ -52,10 +46,7 @@ test('uses the nearest configuration and reads updated settings on the next form
 
 test('continues past packages without Prettier settings', async () => {
   using mockRpc = FileSystemWorker.registerMockRpc({
-    'FileSystem.readFile': async (uri: string) =>
-      uri === 'memfs:///sample/package.json'
-        ? '{"prettier":{"semi":false}}'
-        : '{"name":"nested"}',
+    'FileSystem.readFile': async (uri: string) => (uri === 'memfs:///sample/package.json' ? '{"prettier":{"semi":false}}' : '{"name":"nested"}'),
   })
   expect(await resolvePackageConfig('memfs:///sample/src/main.ts')).toEqual({
     semi: false,
@@ -80,8 +71,6 @@ test('reports malformed package settings', async () => {
   using mockRpc = FileSystemWorker.registerMockRpc({
     'FileSystem.readFile': async () => '{"prettier":false}',
   })
-  await expect(resolvePackageConfig('memfs:///sample/main.ts')).rejects.toThrow(
-    'Expected a Prettier configuration object',
-  )
+  await expect(resolvePackageConfig('memfs:///sample/main.ts')).rejects.toThrow('Expected a Prettier configuration object')
   expect(mockRpc.invocations).toHaveLength(1)
 })

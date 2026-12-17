@@ -68,10 +68,7 @@ const configFileNames = [
   '.prettierrc.json',
 ]
 
-const configCache = ConfigCache.create<ResolvedConfig>([
-  ...configFileNames,
-  'package.json',
-])
+const configCache = ConfigCache.create<ResolvedConfig>([...configFileNames, 'package.json'])
 
 export const dispose = async (): Promise<void> => configCache.dispose()
 
@@ -111,10 +108,7 @@ const isJsonConfig = (path: string): boolean => {
   return path.endsWith('.json') || path.endsWith('/.prettierrc')
 }
 
-const findConfigFile = async (
-  directory: string,
-  fileSystem: NodeModuleGraph.FileSystem,
-): Promise<ResolvedConfig | undefined> => {
+const findConfigFile = async (directory: string, fileSystem: NodeModuleGraph.FileSystem): Promise<ResolvedConfig | undefined> => {
   for (const fileName of configFileNames) {
     const path = join(directory, fileName)
     if (await fileSystem.exists(path)) {
@@ -129,17 +123,12 @@ const findConfigFile = async (
   return undefined
 }
 
-const findPackageJsonConfig = async (
-  directory: string,
-  fileSystem: NodeModuleGraph.FileSystem,
-): Promise<ResolvedConfig | undefined> => {
+const findPackageJsonConfig = async (directory: string, fileSystem: NodeModuleGraph.FileSystem): Promise<ResolvedConfig | undefined> => {
   const packageJsonPath = join(directory, 'package.json')
   if (!(await fileSystem.exists(packageJsonPath))) {
     return undefined
   }
-  const packageJson = JSON.parse(
-    await fileSystem.readFile(packageJsonPath),
-  ) as Readonly<Record<string, unknown>>
+  const packageJson = JSON.parse(await fileSystem.readFile(packageJsonPath)) as Readonly<Record<string, unknown>>
   if (!('prettier' in packageJson)) {
     return undefined
   }
@@ -150,15 +139,10 @@ const findPackageJsonConfig = async (
   }
 }
 
-const findConfig = async (
-  filePath: string,
-  fileSystem: NodeModuleGraph.FileSystem,
-): Promise<ResolvedConfig> => {
+const findConfig = async (filePath: string, fileSystem: NodeModuleGraph.FileSystem): Promise<ResolvedConfig> => {
   let directory = dirname(filePath)
   while (true) {
-    const config =
-      (await findConfigFile(directory, fileSystem)) ||
-      (await findPackageJsonConfig(directory, fileSystem))
+    const config = (await findConfigFile(directory, fileSystem)) || (await findPackageJsonConfig(directory, fileSystem))
     if (config) {
       return config
     }
@@ -180,9 +164,7 @@ const toFileUri = (path: string): string => {
   return url.href
 }
 
-export const createFileSystem = (
-  baseUri?: string,
-): NodeModuleGraph.FileSystem => {
+export const createFileSystem = (baseUri?: string): NodeModuleGraph.FileSystem => {
   const toUri = (path: string): string => {
     if (!baseUri) {
       return toFileUri(path)
@@ -201,43 +183,23 @@ export const createFileSystem = (
 
 const defaultFileSystem = createFileSystem()
 
-const resolvePrettierEntry = async (
-  packageRoot: string,
-  fileSystem: NodeModuleGraph.FileSystem,
-): Promise<string> => {
+const resolvePrettierEntry = async (packageRoot: string, fileSystem: NodeModuleGraph.FileSystem): Promise<string> => {
   const standalone = join(packageRoot, 'standalone.js')
   if (await fileSystem.exists(standalone)) {
     return standalone
   }
-  return NodeModuleGraph.resolvePackageSubpath(packageRoot, '', fileSystem, [
-    'browser',
-    'require',
-    'default',
-    'import',
-  ])
+  return NodeModuleGraph.resolvePackageSubpath(packageRoot, '', fileSystem, ['browser', 'require', 'default', 'import'])
 }
 
-const resolvePluginEntry = async (
-  packageRoot: string,
-  pluginName: string,
-  fileSystem: NodeModuleGraph.FileSystem,
-): Promise<string | undefined> => {
-  const candidates = [
-    join(packageRoot, `plugins/${pluginName}.js`),
-    join(packageRoot, `parser-${pluginName}.js`),
-  ]
+const resolvePluginEntry = async (packageRoot: string, pluginName: string, fileSystem: NodeModuleGraph.FileSystem): Promise<string | undefined> => {
+  const candidates = [join(packageRoot, `plugins/${pluginName}.js`), join(packageRoot, `parser-${pluginName}.js`)]
   for (const candidate of candidates) {
     if (await fileSystem.exists(candidate)) {
       return candidate
     }
   }
   try {
-    return await NodeModuleGraph.resolvePackageSubpath(
-      packageRoot,
-      `plugins/${pluginName}`,
-      fileSystem,
-      ['browser', 'require', 'default', 'import'],
-    )
+    return await NodeModuleGraph.resolvePackageSubpath(packageRoot, `plugins/${pluginName}`, fileSystem, ['browser', 'require', 'default', 'import'])
   } catch {
     return undefined
   }
@@ -267,9 +229,7 @@ const getConfiguredPluginSpecifiers = (config: unknown): readonly string[] => {
   if (!Array.isArray(plugins)) {
     return []
   }
-  return plugins.filter(
-    (plugin): plugin is string => typeof plugin === 'string',
-  )
+  return plugins.filter((plugin): plugin is string => typeof plugin === 'string')
 }
 
 export const load = async (
@@ -280,11 +240,7 @@ export const load = async (
   transformModule: NodeModuleGraph.TransformModule = FormattingWorker.transformModule,
 ): Promise<LocalPrettierLoadResult> => {
   const normalizedFilePath = normalizePath(filePath)
-  const packageRoot = await NodeModuleGraph.findPackageRoot(
-    'prettier',
-    dirname(normalizedFilePath),
-    fileSystem,
-  )
+  const packageRoot = await NodeModuleGraph.findPackageRoot('prettier', dirname(normalizedFilePath), fileSystem)
   if (!packageRoot) {
     return {
       reason: 'not found',
@@ -293,30 +249,18 @@ export const load = async (
   }
   try {
     const prettierEntry = await resolvePrettierEntry(packageRoot, fileSystem)
-    const config = await configCache.get(watchUri, () =>
-      findConfig(normalizedFilePath, fileSystem),
-    )
+    const config = await configCache.get(watchUri, () => findConfig(normalizedFilePath, fileSystem))
     const { parser, plugins } = getBundledPluginDefinition(normalizedFilePath)
     const pluginEntries: string[] = []
     for (const specifier of getConfiguredPluginSpecifiers(config.value)) {
-      pluginEntries.push(
-        await NodeModuleGraph.resolveModule(
-          specifier,
-          config.path || filePath,
-          fileSystem,
-        ),
-      )
+      pluginEntries.push(await NodeModuleGraph.resolveModule(specifier, config.path || filePath, fileSystem))
     }
     for (const pluginId of plugins) {
       const pluginName = pluginNames[pluginId]
       if (!pluginName) {
         continue
       }
-      const pluginEntry = await resolvePluginEntry(
-        packageRoot,
-        pluginName,
-        fileSystem,
-      )
+      const pluginEntry = await resolvePluginEntry(packageRoot, pluginName, fileSystem)
       if (pluginEntry) {
         pluginEntries.push(pluginEntry)
       }
@@ -330,11 +274,7 @@ export const load = async (
     if (config.entry) {
       entries.config = config.entry
     }
-    const graph = await NodeModuleGraph.build(
-      entries,
-      fileSystem,
-      transformModule,
-    )
+    const graph = await NodeModuleGraph.build(entries, fileSystem, transformModule)
     return {
       request: {
         cacheKey: `${cacheKeyNamespace}\0${packageRoot}\0${config.path}\0${pluginEntries.join('\0')}`,

@@ -2,10 +2,8 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'prettier.format-javascript-logical-expression'
 
-const input =
-  'const enabled=config&&config.feature&&config.feature.enabled||false'
-const expected =
-  'const enabled = (config && config.feature && config.feature.enabled) || false;\n'
+const input = 'const enabled=config&&config.feature&&config.feature.enabled||false'
+const expected = 'const enabled = (config && config.feature && config.feature.enabled) || false;\n'
 
 export const test: Test = async ({ Editor, FileSystem, Main }) => {
   const tmpDir = await FileSystem.getTmpDir()
