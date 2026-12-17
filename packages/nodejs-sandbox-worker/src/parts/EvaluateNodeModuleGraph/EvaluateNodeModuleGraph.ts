@@ -16,12 +16,10 @@ const dirname = (path: string): string => {
   return index <= 0 ? '/' : path.slice(0, index)
 }
 
-export const evaluate = (
-  graph: NodeModuleGraph,
-): Readonly<Record<string, unknown>> => {
+export const evaluate = (graph: NodeModuleGraph): Readonly<Record<string, unknown>> => {
   const modules = new Map(graph.modules.map((module) => [module.id, module]))
-  const cache = new Map<string, { exports: any }>()
-  const load = (id: string): any => {
+  const cache = new Map<string, { exports: unknown }>()
+  const load = (id: string): unknown => {
     const cached = cache.get(id)
     if (cached) {
       return cached.exports
@@ -30,16 +28,14 @@ export const evaluate = (
     if (!definition) {
       throw new Error(`Module ${id} is missing from the graph`)
     }
-    const module = {
+    const module: { exports: unknown } = {
       exports: {},
     }
     cache.set(id, module)
     const require = (specifier: string): unknown => {
       const dependency = definition.dependencies[specifier]
       if (!dependency) {
-        throw new Error(
-          `Module ${specifier} is not declared as a dependency of ${id}`,
-        )
+        throw new Error(`Module ${specifier} is not declared as a dependency of ${id}`)
       }
       return load(dependency)
     }
@@ -59,19 +55,7 @@ export const evaluate = (
       `${definition.source}\n//# sourceURL=${encodeURI(id)}`,
     )
     // eslint-disable-next-line sonarjs/code-eval -- The wrapper receives only declared graph dependencies.
-    execute(
-      module,
-      module.exports,
-      require,
-      id,
-      dirname(id),
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-    )
+    execute(module, module.exports, require, id, dirname(id), undefined, undefined, undefined, undefined, undefined, undefined)
     return module.exports
   }
   const entries: Record<string, unknown> = Object.create(null)

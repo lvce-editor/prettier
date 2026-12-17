@@ -2,13 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'prettier.local-version-2'
 
-export const test: Test = async ({
-  Editor,
-  expect,
-  FileSystem,
-  Locator,
-  Main,
-}) => {
+export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main }) => {
   const tmpDir = await FileSystem.getTmpDir({ scheme: 'file' })
   await FileSystem.mkdir(`${tmpDir}/node_modules/prettier`)
   await FileSystem.writeFile(

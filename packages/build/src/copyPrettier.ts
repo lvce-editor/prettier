@@ -8,12 +8,7 @@ export const copyPrettier = (root: string, outDir: string): void => {
   fs.mkdirSync(join(target, 'plugins'), {
     recursive: true,
   })
-  for (const file of [
-    'standalone.mjs',
-    'README.md',
-    'LICENSE',
-    'package.json',
-  ]) {
+  for (const file of ['standalone.mjs', 'README.md', 'LICENSE', 'package.json']) {
     fs.cpSync(join(source, file), join(target, file), {
       recursive: true,
     })
@@ -21,10 +16,7 @@ export const copyPrettier = (root: string, outDir: string): void => {
   const dirents = fs.readdirSync(join(source, 'plugins'))
   for (const dirent of dirents) {
     if (dirent.endsWith('.mjs')) {
-      fs.cpSync(
-        join(source, 'plugins', dirent),
-        join(target, 'plugins', dirent),
-      )
+      fs.cpSync(join(source, 'plugins', dirent), join(target, 'plugins', dirent))
     }
   }
 }

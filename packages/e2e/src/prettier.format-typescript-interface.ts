@@ -5,10 +5,7 @@ export const name = 'prettier.format-typescript-interface'
 export const test: Test = async ({ Editor, FileSystem, Main }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
-  await FileSystem.writeFile(
-    `${tmpDir}/test.ts`,
-    'interface User{id:number;name:string}const user:User={id:1,name:"Ada"}',
-  )
+  await FileSystem.writeFile(`${tmpDir}/test.ts`, 'interface User{id:number;name:string}const user:User={id:1,name:"Ada"}')
   await Main.openUri(`${tmpDir}/test.ts`)
 
   // act

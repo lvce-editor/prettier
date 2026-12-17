@@ -2,8 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'prettier.format-html-svg'
 
-const input =
-  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 1h22v22H1z"></path><circle cx="12" cy="12" r="4"></circle></svg>'
+const input = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 1h22v22H1z"></path><circle cx="12" cy="12" r="4"></circle></svg>'
 const expected = `<svg viewBox="0 0 24 24" aria-hidden="true">
   <path d="M1 1h22v22H1z"></path>
   <circle cx="12" cy="12" r="4"></circle>

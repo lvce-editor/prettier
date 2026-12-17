@@ -2,13 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'prettier.local-import-error'
 
-export const test: Test = async ({
-  Editor,
-  expect,
-  FileSystem,
-  Locator,
-  Main,
-}) => {
+export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main }) => {
   const tmpDir = await FileSystem.getTmpDir({ scheme: 'file' })
   await FileSystem.mkdir(`${tmpDir}/node_modules/prettier`)
   await FileSystem.writeFile(
@@ -19,10 +13,7 @@ export const test: Test = async ({
       type: 'module',
     }),
   )
-  await FileSystem.writeFile(
-    `${tmpDir}/node_modules/prettier/index.js`,
-    `throw new Error('local prettier import failed')`,
-  )
+  await FileSystem.writeFile(`${tmpDir}/node_modules/prettier/index.js`, `throw new Error('local prettier import failed')`)
   await FileSystem.writeFile(`${tmpDir}/test.js`, `let  x=1`)
   await Main.openUri(`${tmpDir}/test.js`)
 

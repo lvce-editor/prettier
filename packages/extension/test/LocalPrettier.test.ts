@@ -2,9 +2,7 @@ import { expect, test } from '@jest/globals'
 import { getDocumentContext } from '../src/parts/LocalPrettier/LocalPrettier.ts'
 
 test('supports encoded paths and repeated separators in custom URI schemes', () => {
-  const context = getDocumentContext(
-    'remote-ssh://example/home/workspace//src/%23test.js',
-  )
+  const context = getDocumentContext('remote-ssh://example/home/workspace//src/%23test.js')
 
   expect(context).toMatchObject({
     cacheKeyNamespace: 'remote-ssh://example',

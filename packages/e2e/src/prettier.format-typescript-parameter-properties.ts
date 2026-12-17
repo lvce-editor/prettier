@@ -2,8 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'prettier.format-typescript-parameter-properties'
 
-const input =
-  'class User{constructor(public readonly name:string,private age:number){}getAge():number{return this.age}}'
+const input = 'class User{constructor(public readonly name:string,private age:number){}getAge():number{return this.age}}'
 const expected = `class User {
   constructor(
     public readonly name: string,

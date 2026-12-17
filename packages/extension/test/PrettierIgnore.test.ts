@@ -9,9 +9,7 @@ import * as PrettierIgnore from '../src/parts/PrettierIgnore/PrettierIgnore.ts'
 import { readIgnoreFile } from '../src/parts/PrettierIgnore/ReadIgnoreFile/ReadIgnoreFile.ts'
 import { trimTrailingSlash } from '../src/parts/PrettierIgnore/TrimTrailingSlash/TrimTrailingSlash.ts'
 
-const createReadFile = (
-  files: Partial<Record<string, string>>,
-): ((uri: string) => Promise<string>) => {
+const createReadFile = (files: Partial<Record<string, string>>): ((uri: string) => Promise<string>) => {
   return async (uri: string): Promise<string> => {
     const content = files[uri]
     if (content === undefined) {
@@ -30,12 +28,7 @@ test('root prettierignore ignores root file glob', async () => {
     '/workspace/.prettierignore': 'ignored.js',
   })
 
-  expect(
-    await PrettierIgnore.isIgnoredWithReadFile(
-      '/workspace/ignored.js',
-      readFile,
-    ),
-  ).toBe(true)
+  expect(await PrettierIgnore.isIgnoredWithReadFile('/workspace/ignored.js', readFile)).toBe(true)
 })
 
 test('root prettierignore ignores memfs root file glob', async () => {
@@ -43,12 +36,7 @@ test('root prettierignore ignores memfs root file glob', async () => {
     'memfs:///workspace/.prettierignore': 'ignored.js',
   })
 
-  expect(
-    await PrettierIgnore.isIgnoredWithReadFile(
-      'memfs:///workspace/ignored.js',
-      readFile,
-    ),
-  ).toBe(true)
+  expect(await PrettierIgnore.isIgnoredWithReadFile('memfs:///workspace/ignored.js', readFile)).toBe(true)
 })
 
 test('root prettierignore ignores file uri root file glob', async () => {
@@ -56,12 +44,7 @@ test('root prettierignore ignores file uri root file glob', async () => {
     'file:///workspace/.prettierignore': 'ignored.js',
   })
 
-  expect(
-    await PrettierIgnore.isIgnoredWithReadFile(
-      'file:///workspace/ignored.js',
-      readFile,
-    ),
-  ).toBe(true)
+  expect(await PrettierIgnore.isIgnoredWithReadFile('file:///workspace/ignored.js', readFile)).toBe(true)
 })
 
 test('isIgnored reads ignore files through the file system worker', async () => {
@@ -74,9 +57,7 @@ test('isIgnored reads ignore files through the file system worker', async () => 
     },
   })
 
-  expect(await PrettierIgnore.isIgnored('memfs:///workspace/ignored.js')).toBe(
-    true,
-  )
+  expect(await PrettierIgnore.isIgnored('memfs:///workspace/ignored.js')).toBe(true)
   expect(mockRpc.invocations).toEqual([
     ['FileSystem.readFile', 'memfs:///.prettierignore'],
     ['FileSystem.readFile', 'memfs:///workspace/.prettierignore'],
@@ -88,9 +69,7 @@ test('root prettierignore does not ignore non-matching file', async () => {
     '/workspace/.prettierignore': 'ignored.js',
   })
 
-  expect(
-    await PrettierIgnore.isIgnoredWithReadFile('/workspace/keep.js', readFile),
-  ).toBe(false)
+  expect(await PrettierIgnore.isIgnoredWithReadFile('/workspace/keep.js', readFile)).toBe(false)
 })
 
 test('prettierignore supports comments and blank lines', async () => {
@@ -98,12 +77,7 @@ test('prettierignore supports comments and blank lines', async () => {
     '/workspace/.prettierignore': '# generated files\n\nignored.js\n',
   })
 
-  expect(
-    await PrettierIgnore.isIgnoredWithReadFile(
-      '/workspace/ignored.js',
-      readFile,
-    ),
-  ).toBe(true)
+  expect(await PrettierIgnore.isIgnoredWithReadFile('/workspace/ignored.js', readFile)).toBe(true)
 })
 
 test('prettierignore supports directory globs', async () => {
@@ -111,12 +85,7 @@ test('prettierignore supports directory globs', async () => {
     '/workspace/.prettierignore': 'dist/**',
   })
 
-  expect(
-    await PrettierIgnore.isIgnoredWithReadFile(
-      '/workspace/dist/output.js',
-      readFile,
-    ),
-  ).toBe(true)
+  expect(await PrettierIgnore.isIgnoredWithReadFile('/workspace/dist/output.js', readFile)).toBe(true)
 })
 
 test('prettierignore supports negated globs', async () => {
@@ -124,9 +93,7 @@ test('prettierignore supports negated globs', async () => {
     '/workspace/.prettierignore': '*.js\n!keep.js',
   })
 
-  expect(
-    await PrettierIgnore.isIgnoredWithReadFile('/workspace/keep.js', readFile),
-  ).toBe(false)
+  expect(await PrettierIgnore.isIgnoredWithReadFile('/workspace/keep.js', readFile)).toBe(false)
 })
 
 test('nested prettierignore can unignore a parent rule', async () => {
@@ -135,27 +102,15 @@ test('nested prettierignore can unignore a parent rule', async () => {
     '/workspace/src/.prettierignore': '!keep.js',
   })
 
-  expect(
-    await PrettierIgnore.isIgnoredWithReadFile(
-      '/workspace/src/keep.js',
-      readFile,
-    ),
-  ).toBe(false)
+  expect(await PrettierIgnore.isIgnoredWithReadFile('/workspace/src/keep.js', readFile)).toBe(false)
 })
 
 test('missing prettierignore files do not block formatting', async () => {
-  expect(
-    await PrettierIgnore.isIgnoredWithReadFile(
-      '/workspace/keep.js',
-      readMissingFile,
-    ),
-  ).toBe(false)
+  expect(await PrettierIgnore.isIgnoredWithReadFile('/workspace/keep.js', readMissingFile)).toBe(false)
 })
 
 test('normalizeUri converts file uris to paths', () => {
-  expect(normalizeUri('file:///workspace/a%20b/file.js')).toBe(
-    '/workspace/a b/file.js',
-  )
+  expect(normalizeUri('file:///workspace/a%20b/file.js')).toBe('/workspace/a b/file.js')
 })
 
 test('normalizeUri converts memfs uris to paths', () => {
@@ -163,9 +118,7 @@ test('normalizeUri converts memfs uris to paths', () => {
 })
 
 test('normalizeUri converts windows file uris to paths', () => {
-  expect(normalizeUri('file:///C:/workspace/file.js')).toBe(
-    'C:/workspace/file.js',
-  )
+  expect(normalizeUri('file:///C:/workspace/file.js')).toBe('C:/workspace/file.js')
 })
 
 test('normalizeUri normalizes backslashes', () => {
@@ -189,18 +142,11 @@ test('dirname returns root parent', () => {
 })
 
 test('getAncestorDirectories returns absolute ancestors', () => {
-  expect(getAncestorDirectories('/workspace/src')).toEqual([
-    '/',
-    '/workspace',
-    '/workspace/src',
-  ])
+  expect(getAncestorDirectories('/workspace/src')).toEqual(['/', '/workspace', '/workspace/src'])
 })
 
 test('getAncestorDirectories returns relative ancestors', () => {
-  expect(getAncestorDirectories('workspace/src')).toEqual([
-    'workspace',
-    'workspace/src',
-  ])
+  expect(getAncestorDirectories('workspace/src')).toEqual(['workspace', 'workspace/src'])
 })
 
 test('join handles root directory', () => {
@@ -212,19 +158,13 @@ test('join handles empty directory', () => {
 })
 
 test('getRelativePath returns path relative to directory', () => {
-  expect(getRelativePath('/workspace/src', '/workspace/src/file.js')).toBe(
-    'file.js',
-  )
+  expect(getRelativePath('/workspace/src', '/workspace/src/file.js')).toBe('file.js')
 })
 
 test('getRelativePath returns root-relative path for root directory', () => {
-  expect(getRelativePath('/', '/workspace/src/file.js')).toBe(
-    'workspace/src/file.js',
-  )
+  expect(getRelativePath('/', '/workspace/src/file.js')).toBe('workspace/src/file.js')
 })
 
 test('readIgnoreFile returns empty content when read fails', async () => {
-  expect(
-    await readIgnoreFile(readMissingFile, '/workspace/.prettierignore'),
-  ).toBe('')
+  expect(await readIgnoreFile(readMissingFile, '/workspace/.prettierignore')).toBe('')
 })

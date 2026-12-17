@@ -1,8 +1,5 @@
 export const getRelativePath = (directory: string, file: string): string => {
-  if (!directory) {
-    return file.replace(/^\/+/, '')
-  }
-  if (directory === '/') {
+  if (!directory || directory === '/') {
     return file.replace(/^\/+/, '')
   }
   if (file === directory) {

@@ -2,8 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'prettier.format-html-custom-element'
 
-const input =
-  '<user-card data-user-id="42"><span slot="name">Ada</span><button slot="action">Open</button></user-card>'
+const input = '<user-card data-user-id="42"><span slot="name">Ada</span><button slot="action">Open</button></user-card>'
 const expected = `<user-card data-user-id="42"
   ><span slot="name">Ada</span><button slot="action">Open</button></user-card
 >

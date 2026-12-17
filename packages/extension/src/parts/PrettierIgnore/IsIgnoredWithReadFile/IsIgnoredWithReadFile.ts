@@ -18,9 +18,7 @@ const getIgnoreFileUri = (uri: string, path: string): string => {
   }
   try {
     const url = new URL(uri)
-    const authority = url.host
-      ? `${url.protocol}//${url.host}`
-      : `${url.protocol}//`
+    const authority = url.host ? `${url.protocol}//${url.host}` : `${url.protocol}//`
     const absolutePath = path.startsWith('/') ? path : `/${path}`
     return `${authority}${absolutePath}`
   } catch {
@@ -28,10 +26,7 @@ const getIgnoreFileUri = (uri: string, path: string): string => {
   }
 }
 
-export const isIgnoredWithReadFile = async (
-  uri: string,
-  readFileFn: ReadFile,
-): Promise<boolean> => {
+export const isIgnoredWithReadFile = async (uri: string, readFileFn: ReadFile): Promise<boolean> => {
   const file = normalizeUri(uri)
   const directories = getAncestorDirectories(dirname(file))
   let ignored = false
@@ -43,9 +38,7 @@ export const isIgnoredWithReadFile = async (
       continue
     }
     const relativePath = getRelativePath(directory, file)
-    const result = createIgnore({ allowRelativePaths: true })
-      .add(content)
-      .test(relativePath)
+    const result = createIgnore({ allowRelativePaths: true }).add(content).test(relativePath)
     if (result.ignored) {
       ignored = true
     } else if (result.unignored) {

@@ -2,8 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'prettier.format-handlebars-each-else'
 
-const input =
-  '<ul>{{#each users as |user|}}<li data-id={{user.id}}>{{user.name}}</li>{{else}}<li>No users</li>{{/each}}</ul>'
+const input = '<ul>{{#each users as |user|}}<li data-id={{user.id}}>{{user.name}}</li>{{else}}<li>No users</li>{{/each}}</ul>'
 const expected = `<ul>{{#each users as |user|}}<li
       data-id={{user.id}}
     >{{user.name}}</li>{{else}}<li>No users</li>{{/each}}</ul>`

@@ -18,10 +18,7 @@ interface LocalPrettierFormatErrorResult {
   readonly status: 'format-error'
 }
 
-export type LocalPrettierResult =
-  | LocalPrettierFormattedResult
-  | LocalPrettierUnavailableResult
-  | LocalPrettierFormatErrorResult
+export type LocalPrettierResult = LocalPrettierFormattedResult | LocalPrettierUnavailableResult | LocalPrettierFormatErrorResult
 
 const workerUrl = new URL('nodejsSandboxWorkerMain.js', import.meta.url).href
 
@@ -37,10 +34,7 @@ const state: {
 
 const getRpc = (): ReturnType<typeof createRpc> => {
   state.rpcPromise ||= createRpc({
-    contentSecurityPolicy: [
-      "default-src 'none'",
-      "script-src 'self' 'unsafe-eval'",
-    ],
+    contentSecurityPolicy: ["default-src 'none'", "script-src 'self' 'unsafe-eval'"],
     name: 'Node.js Sandbox',
     url: workerUrl,
   })
@@ -66,9 +60,7 @@ const normalizePath = (path: string): string => {
 interface LocalPrettierDocumentContext {
   readonly cacheKeyNamespace: string
   readonly filePath: string
-  readonly fileSystem: ReturnType<
-    typeof LocalPrettierModuleGraph.createFileSystem
-  >
+  readonly fileSystem: ReturnType<typeof LocalPrettierModuleGraph.createFileSystem>
 }
 
 const getPathFromUri = (url: URL): string => {
@@ -76,9 +68,7 @@ const getPathFromUri = (url: URL): string => {
   return normalizePath(/^\/[A-Za-z]:\//.test(path) ? path.slice(1) : path)
 }
 
-export const getDocumentContext = (
-  uri: string,
-): LocalPrettierDocumentContext | undefined => {
+export const getDocumentContext = (uri: string): LocalPrettierDocumentContext | undefined => {
   if (!/^[A-Za-z][A-Za-z\d+.-]*:/.test(uri)) {
     return {
       cacheKeyNamespace: 'file://',
@@ -107,11 +97,7 @@ const toFileUri = (path: string): string => {
   return url.href
 }
 
-export const format = async (
-  uri: string,
-  content: string,
-  useFileWatcher = false,
-): Promise<LocalPrettierResult> => {
+export const format = async (uri: string, content: string, useFileWatcher = false): Promise<LocalPrettierResult> => {
   const context = getDocumentContext(uri)
   if (!context) {
     return {
@@ -125,9 +111,7 @@ export const format = async (
       filePath,
       fileSystem,
       cacheKeyNamespace,
-      useFileWatcher && cacheKeyNamespace === 'file://'
-        ? toFileUri(filePath)
-        : undefined,
+      useFileWatcher && cacheKeyNamespace === 'file://' ? toFileUri(filePath) : undefined,
     )
     if (loaded.status === 'unavailable') {
       return loaded
@@ -143,13 +127,7 @@ export const format = async (
         await rpc.invoke('NodeJsSandbox.loadLocalPrettier', loaded.request)
         state.loadRequests[cacheKey] = signature
       }
-      return rpc.invoke(
-        'NodeJsSandbox.formatWithLocalPrettier',
-        cacheKey,
-        filePath,
-        content,
-        loaded.request.parser,
-      )
+      return rpc.invoke('NodeJsSandbox.formatWithLocalPrettier', cacheKey, filePath, content, loaded.request.parser)
     })()
     state.loadPromises[cacheKey] = (async (): Promise<void> => {
       try {

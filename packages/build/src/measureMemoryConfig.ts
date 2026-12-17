@@ -7,7 +7,4 @@ export const threshold = 700_000
 
 export const workerPath = join(root, 'dist', 'dist', 'prettierMain.js')
 
-export const playwrightPath = new URL(
-  '../../../node_modules/playwright/index.mjs',
-  import.meta.url,
-).toString()
+export const playwrightPath = new URL('../../../node_modules/playwright/index.mjs', import.meta.url).toString()

@@ -2,21 +2,12 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'prettier.format-prettierrc'
 
-export const test: Test = async ({
-  Editor,
-  expect,
-  FileSystem,
-  Locator,
-  Main,
-}) => {
+export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir({ scheme: 'file' })
   const moduleRoot = `${tmpDir}/node_modules/prettier`
   await FileSystem.mkdir(moduleRoot)
-  await FileSystem.writeFile(
-    `${moduleRoot}/package.json`,
-    JSON.stringify({ main: './index.cjs', name: 'prettier' }),
-  )
+  await FileSystem.writeFile(`${moduleRoot}/package.json`, JSON.stringify({ main: './index.cjs', name: 'prettier' }))
   await FileSystem.writeFile(
     `${moduleRoot}/index.cjs`,
     `module.exports = {
@@ -47,10 +38,7 @@ export const test: Test = async ({
   await Editor.setText(`let message="hello";`)
   await Editor.format()
   await expect(editor).toHaveText(`let message = 'hello'`)
-  await FileSystem.writeFile(
-    `${tmpDir}/.prettierrc`,
-    JSON.stringify({ semi: true, singleQuote: false }),
-  )
+  await FileSystem.writeFile(`${tmpDir}/.prettierrc`, JSON.stringify({ semi: true, singleQuote: false }))
   await Editor.setText(`let message="hello";`)
   await Editor.format()
   await expect(editor).toHaveText(`let message = "hello";`)

@@ -2,12 +2,28 @@
 import { packages, transform } from '@babel/standalone'
 import type { TransformedModule } from '../NodeModuleGraph/NodeModuleGraph.ts'
 
+type AstNode = Readonly<Record<string, unknown>>
+
+const isAstNode = (value: unknown): value is AstNode => {
+  return typeof value === 'object' && value !== null
+}
+
+const getType = (value: unknown): unknown => {
+  return isAstNode(value) ? value.type : undefined
+}
+
+const getStringValue = (value: unknown): string | undefined => {
+  return isAstNode(value) && typeof value.value === 'string' ? value.value : undefined
+}
+
+const getSingleStringArgument = (node: AstNode): string | undefined => {
+  const args = node.arguments
+  return Array.isArray(args) && args.length === 1 ? getStringValue(args[0]) : undefined
+}
+
 // Babel is large: keep it out of the extension host bundle and load it only
 // in the formatting worker when a workspace Prettier needs transforming.
-export const transformModule = (
-  source: string,
-  filename: string,
-): TransformedModule => {
+export const transformModule = (source: string, filename: string): TransformedModule => {
   if (filename.endsWith('.json')) {
     JSON.parse(source)
     return {
@@ -16,53 +32,46 @@ export const transformModule = (
     }
   }
   const isTypeScript = /\.(?:cts|mts|ts)$/.test(filename)
-  const parserPlugins = isTypeScript
-    ? ['typescript']
-    : ['jsx', 'importAttributes']
+  type ParserPlugins = NonNullable<NonNullable<Parameters<typeof packages.parser.parse>[1]>['plugins']>
+  const parserPlugins: ParserPlugins = isTypeScript ? ['typescript'] : ['jsx', 'importAttributes']
   const ast = packages.parser.parse(source, {
     allowAwaitOutsideFunction: true,
-    plugins: parserPlugins as any,
+    plugins: parserPlugins,
     sourceType: 'unambiguous',
   })
   const dependencies = new Set<string>()
   let requiresTransform = isTypeScript
   const seen = new WeakSet<object>()
   const visit = (value: unknown): void => {
-    if (!value || typeof value !== 'object' || seen.has(value)) {
+    if (!isAstNode(value) || seen.has(value)) {
       return
     }
     seen.add(value)
-    const node = value as Record<string, any>
+    const node = value
+    const sourceValue = getStringValue(node.source)
     if (
-      [
-        'ExportAllDeclaration',
-        'ExportDefaultDeclaration',
-        'ExportNamedDeclaration',
-        'ImportDeclaration',
-      ].includes(node.type)
+      typeof node.type === 'string' &&
+      ['ExportAllDeclaration', 'ExportDefaultDeclaration', 'ExportNamedDeclaration', 'ImportDeclaration'].includes(node.type)
     ) {
-      if (typeof node.source?.value === 'string') {
-        dependencies.add(node.source.value)
+      if (sourceValue !== undefined) {
+        dependencies.add(sourceValue)
       }
       requiresTransform = true
     }
-    if (node.type === 'CallExpression' && node.callee?.type === 'Import') {
+    const calleeType = getType(node.callee)
+    if (calleeType === 'Import' && node.type === 'CallExpression') {
       requiresTransform = true
     }
     if (node.type === 'ImportExpression') {
       requiresTransform = true
-      if (typeof node.source?.value === 'string') {
-        dependencies.add(node.source.value)
+      if (sourceValue !== undefined) {
+        dependencies.add(sourceValue)
       }
     }
-    if (
-      node.type === 'CallExpression' &&
-      node.arguments?.length === 1 &&
-      typeof node.arguments[0]?.value === 'string' &&
-      ((node.callee?.type === 'Identifier' && node.callee.name === 'require') ||
-        node.callee?.type === 'Import')
-    ) {
-      dependencies.add(node.arguments[0].value)
+    const argument = node.type === 'CallExpression' ? getSingleStringArgument(node) : undefined
+    const isRequireCall = calleeType === 'Identifier' && isAstNode(node.callee) && node.callee.name === 'require'
+    if (argument !== undefined && (isRequireCall || calleeType === 'Import')) {
+      dependencies.add(argument)
     }
     for (const child of Object.values(node)) {
       if (Array.isArray(child)) {
@@ -81,10 +90,8 @@ export const transformModule = (
       source,
     }
   }
-  const plugins: any[] = [
-    'transform-modules-commonjs',
-    'transform-dynamic-import',
-  ]
+  type TransformPlugins = NonNullable<NonNullable<Parameters<typeof transform>[1]>['plugins']>
+  const plugins: TransformPlugins = ['transform-modules-commonjs', 'transform-dynamic-import']
   if (isTypeScript) {
     plugins.unshift([
       'transform-typescript',
@@ -97,7 +104,7 @@ export const transformModule = (
     filename,
     parserOpts: {
       allowAwaitOutsideFunction: true,
-      plugins: parserPlugins as any,
+      plugins: parserPlugins,
     },
     plugins,
     sourceType: 'unambiguous',

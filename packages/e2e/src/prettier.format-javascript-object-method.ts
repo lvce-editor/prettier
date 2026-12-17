@@ -2,8 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'prettier.format-javascript-object-method'
 
-const input =
-  'const counter={value:0,increment(amount=1){this.value+=amount;return this.value}}'
+const input = 'const counter={value:0,increment(amount=1){this.value+=amount;return this.value}}'
 const expected = `const counter = {
   value: 0,
   increment(amount = 1) {

@@ -12,16 +12,7 @@ const context = await esbuild.context({
   define: {
     PRETTIER_PATH_PREFIX: JSON.stringify('../../../node_modules/prettier'),
   },
-  entryPoints: [
-    entryPoint,
-    path.join(
-      root,
-      'packages',
-      'nodejs-sandbox-worker',
-      'src',
-      'nodejsSandboxWorkerMain.ts',
-    ),
-  ],
+  entryPoints: [entryPoint, path.join(root, 'packages', 'nodejs-sandbox-worker', 'src', 'nodejsSandboxWorkerMain.ts')],
   entryNames: '[name]',
   external: ['electron', 'node:*'],
   format: 'esm',
@@ -57,18 +48,7 @@ await Promise.all([context.watch(), formattingWorkerContext.watch()])
 
 const server = spawn(
   process.execPath,
-  [
-    path.join(
-      root,
-      'node_modules',
-      '@lvce-editor',
-      'server',
-      'bin',
-      'server.js',
-    ),
-    '--only-extension=packages/extension',
-    '--test-path=packages/e2e',
-  ],
+  [path.join(root, 'node_modules', '@lvce-editor', 'server', 'bin', 'server.js'), '--only-extension=packages/extension', '--test-path=packages/e2e'],
   {
     cwd: root,
     env: {

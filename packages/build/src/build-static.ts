@@ -16,8 +16,4 @@ const { commitHash } = await exportStatic({
   root,
 })
 
-await cp(
-  path.join(root, 'dist2'),
-  path.join(root, 'dist', commitHash, 'extensions', 'builtin.prettier'),
-  { recursive: true, force: true },
-)
+await cp(path.join(root, 'dist2'), path.join(root, 'dist', commitHash, 'extensions', 'builtin.prettier'), { recursive: true, force: true })

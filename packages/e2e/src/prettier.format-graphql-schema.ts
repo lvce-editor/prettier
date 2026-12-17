@@ -2,8 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'prettier.format-graphql-schema'
 
-const input =
-  'type User{id:ID! name:String! posts(limit:Int=10):[Post!]!}type Post{id:ID! title:String! author:User!}'
+const input = 'type User{id:ID! name:String! posts(limit:Int=10):[Post!]!}type Post{id:ID! title:String! author:User!}'
 const expected = `type User {
   id: ID!
   name: String!

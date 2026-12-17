@@ -2,8 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'prettier.format-typescript-enum'
 
-const input =
-  'enum Direction{Up="UP",Down="DOWN"}const direction:Direction=Direction.Up'
+const input = 'enum Direction{Up="UP",Down="DOWN"}const direction:Direction=Direction.Up'
 const expected = `enum Direction {
   Up = "UP",
   Down = "DOWN",

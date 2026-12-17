@@ -2,8 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'prettier.format-html-document'
 
-const input =
-  '<!doctype html><html><head><title>Test</title></head><body><h1>Hello</h1></body></html>'
+const input = '<!doctype html><html><head><title>Test</title></head><body><h1>Hello</h1></body></html>'
 const expected = `<!doctype html>
 <html>
   <head>

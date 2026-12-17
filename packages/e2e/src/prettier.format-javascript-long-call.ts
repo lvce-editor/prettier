@@ -2,8 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'prettier.format-javascript-long-call'
 
-const input =
-  'const result=calculate(firstArgument,secondArgument,thirdArgument,fourthArgument,fifthArgument,sixthArgument)'
+const input = 'const result=calculate(firstArgument,secondArgument,thirdArgument,fourthArgument,fifthArgument,sixthArgument)'
 const expected = `const result = calculate(
   firstArgument,
   secondArgument,

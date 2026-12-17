@@ -1,11 +1,7 @@
 /* eslint-disable @typescript-eslint/no-floating-promises */
 import { deepStrictEqual, strictEqual } from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
-import {
-  formatWithLocalPrettier,
-  loadLocalPrettier,
-  reset,
-} from '../src/parts/LocalPrettier/LocalPrettier.ts'
+import { formatWithLocalPrettier, loadLocalPrettier, reset } from '../src/parts/LocalPrettier/LocalPrettier.ts'
 
 afterEach(reset)
 
@@ -43,12 +39,7 @@ test('loads and formats with local Prettier and config in memory', async () => {
     prettierEntry: 'prettier',
   })
 
-  const result = await formatWithLocalPrettier(
-    'workspace',
-    '/workspace/test.js',
-    'input',
-    'babel',
-  )
+  const result = await formatWithLocalPrettier('workspace', '/workspace/test.js', 'input', 'babel')
 
   deepStrictEqual(result, {
     formattedText: 'sandboxed:/workspace/test.js:input',
@@ -88,12 +79,7 @@ test('protects filepath from local config overrides', async () => {
     prettierEntry: 'prettier',
   })
 
-  const result = (await formatWithLocalPrettier(
-    'workspace',
-    '/workspace/test.js',
-    'input',
-    'babel',
-  )) as Readonly<Record<string, unknown>>
+  const result = (await formatWithLocalPrettier('workspace', '/workspace/test.js', 'input', 'babel')) as Readonly<Record<string, unknown>>
 
   strictEqual(result.formattedText, '/workspace/test.js')
 })
@@ -138,12 +124,7 @@ test('uses a resolved configured plugin without passing its package name to Pret
     prettierEntry: 'prettier',
   })
 
-  const result = (await formatWithLocalPrettier(
-    'elm-workspace',
-    '/workspace/Main.elm',
-    'elm source',
-    undefined,
-  )) as Readonly<Record<string, unknown>>
+  const result = (await formatWithLocalPrettier('elm-workspace', '/workspace/Main.elm', 'elm source', undefined)) as Readonly<Record<string, unknown>>
 
   strictEqual(result.formattedText, 'ELM SOURCE')
 })
@@ -169,12 +150,7 @@ test('replaces the loaded config when the graph is refreshed under the same key'
       pluginEntries: [],
       prettierEntry: 'prettier',
     })
-    const result = await formatWithLocalPrettier(
-      'workspace',
-      '/workspace/test.js',
-      'input',
-      'babel',
-    )
+    const result = await formatWithLocalPrettier('workspace', '/workspace/test.js', 'input', 'babel')
     deepStrictEqual(result, {
       formattedText: marker,
       path: '/workspace/prettier.cjs',

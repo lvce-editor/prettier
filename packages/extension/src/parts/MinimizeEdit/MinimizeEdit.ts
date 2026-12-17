@@ -8,11 +8,7 @@ export const minimizeEdit = (a: string, b: string): OffsetBasedEdit => {
     i++
   }
   let j = 0
-  while (
-    i + j < lengthA &&
-    i + j < lengthB &&
-    a[lengthA - j - 1] === b[lengthB - j - 1]
-  ) {
+  while (i + j < lengthA && i + j < lengthB && a[lengthA - j - 1] === b[lengthB - j - 1]) {
     j++
   }
   const inserted = b.slice(i, lengthB - j)

@@ -54,24 +54,16 @@ const normalizePath = (path: string): string => {
   return `${prefix}${parts.join('/')}` || '/'
 }
 
-const isObject = (
-  value: unknown,
-): value is Readonly<Record<string, unknown>> => {
+const isObject = (value: unknown): value is Readonly<Record<string, unknown>> => {
   return Boolean(value && typeof value === 'object' && !Array.isArray(value))
 }
 
-const readPackageJson = async (
-  packageRoot: string,
-  fileSystem: FileSystem,
-): Promise<PackageJson> => {
+const readPackageJson = async (packageRoot: string, fileSystem: FileSystem): Promise<PackageJson> => {
   const content = await fileSystem.readFile(join(packageRoot, 'package.json'))
   return JSON.parse(content) as PackageJson
 }
 
-const resolveConditionalTarget = (
-  value: unknown,
-  conditions: readonly string[],
-): string | undefined => {
+const resolveConditionalTarget = (value: unknown, conditions: readonly string[]): string | undefined => {
   if (typeof value === 'string') {
     return value
   }
@@ -96,10 +88,7 @@ const resolveConditionalTarget = (
   return undefined
 }
 
-const resolveAsFile = async (
-  path: string,
-  fileSystem: FileSystem,
-): Promise<string | undefined> => {
+const resolveAsFile = async (path: string, fileSystem: FileSystem): Promise<string | undefined> => {
   if (await fileSystem.exists(path)) {
     try {
       await fileSystem.readFile(path)
@@ -117,29 +106,17 @@ const resolveAsFile = async (
   return undefined
 }
 
-const resolveAsDirectory = async (
-  path: string,
-  fileSystem: FileSystem,
-  conditions: readonly string[],
-): Promise<string | undefined> => {
+const resolveAsDirectory = async (path: string, fileSystem: FileSystem, conditions: readonly string[]): Promise<string | undefined> => {
   const packageJsonPath = join(path, 'package.json')
   if (await fileSystem.exists(packageJsonPath)) {
     const packageJson = await readPackageJson(path, fileSystem)
     const target =
       resolveConditionalTarget(packageJson.exports, conditions) ||
-      (typeof packageJson.browser === 'string'
-        ? packageJson.browser
-        : undefined) ||
-      (typeof packageJson.module === 'string'
-        ? packageJson.module
-        : undefined) ||
+      (typeof packageJson.browser === 'string' ? packageJson.browser : undefined) ||
+      (typeof packageJson.module === 'string' ? packageJson.module : undefined) ||
       (typeof packageJson.main === 'string' ? packageJson.main : undefined)
     if (target) {
-      const resolved = await resolveAsPath(
-        normalizePath(join(path, target)),
-        fileSystem,
-        conditions,
-      )
+      const resolved = await resolveAsPath(normalizePath(join(path, target)), fileSystem, conditions)
       if (resolved) {
         return resolved
       }
@@ -148,20 +125,11 @@ const resolveAsDirectory = async (
   return resolveAsFile(join(path, 'index'), fileSystem)
 }
 
-const resolveAsPath = async (
-  path: string,
-  fileSystem: FileSystem,
-  conditions: readonly string[],
-): Promise<string | undefined> => {
-  return (
-    (await resolveAsFile(path, fileSystem)) ||
-    (await resolveAsDirectory(path, fileSystem, conditions))
-  )
+const resolveAsPath = async (path: string, fileSystem: FileSystem, conditions: readonly string[]): Promise<string | undefined> => {
+  return (await resolveAsFile(path, fileSystem)) || (await resolveAsDirectory(path, fileSystem, conditions))
 }
 
-const splitPackageSpecifier = (
-  specifier: string,
-): { readonly packageName: string; readonly subpath: string } => {
+const splitPackageSpecifier = (specifier: string): { readonly packageName: string; readonly subpath: string } => {
   const parts = specifier.split('/')
   if (specifier.startsWith('@')) {
     return {
@@ -175,11 +143,7 @@ const splitPackageSpecifier = (
   }
 }
 
-export const findPackageRoot = async (
-  packageName: string,
-  startDirectory: string,
-  fileSystem: FileSystem,
-): Promise<string | undefined> => {
+export const findPackageRoot = async (packageName: string, startDirectory: string, fileSystem: FileSystem): Promise<string | undefined> => {
   let directory = normalizePath(startDirectory)
   while (true) {
     const packageRoot = join(join(directory, 'node_modules'), packageName)
@@ -210,87 +174,46 @@ export const resolvePackageSubpath = async (
   }
   const target = resolveConditionalTarget(exportValue, conditions)
   if (target) {
-    const resolved = await resolveAsPath(
-      normalizePath(join(packageRoot, target)),
-      fileSystem,
-      conditions,
-    )
+    const resolved = await resolveAsPath(normalizePath(join(packageRoot, target)), fileSystem, conditions)
     if (resolved) {
       return resolved
     }
   }
   let resolved: string | undefined
   if (subpath) {
-    resolved = await resolveAsPath(
-      join(packageRoot, subpath),
-      fileSystem,
-      conditions,
-    )
+    resolved = await resolveAsPath(join(packageRoot, subpath), fileSystem, conditions)
   } else {
-    const standalone = await resolveAsFile(
-      join(packageRoot, 'standalone'),
-      fileSystem,
-    )
+    const standalone = await resolveAsFile(join(packageRoot, 'standalone'), fileSystem)
     if (standalone) {
       return standalone
     }
     const fallback =
-      (typeof packageJson.browser === 'string'
-        ? packageJson.browser
-        : undefined) ||
-      (typeof packageJson.module === 'string'
-        ? packageJson.module
-        : undefined) ||
+      (typeof packageJson.browser === 'string' ? packageJson.browser : undefined) ||
+      (typeof packageJson.module === 'string' ? packageJson.module : undefined) ||
       (typeof packageJson.main === 'string' ? packageJson.main : undefined) ||
       'index'
-    resolved = await resolveAsPath(
-      normalizePath(join(packageRoot, fallback)),
-      fileSystem,
-      conditions,
-    )
+    resolved = await resolveAsPath(normalizePath(join(packageRoot, fallback)), fileSystem, conditions)
   }
   if (resolved) {
     return resolved
   }
-  throw new Error(
-    `Cannot resolve package subpath ${exportKey} in ${packageRoot}`,
-  )
+  throw new Error(`Cannot resolve package subpath ${exportKey} in ${packageRoot}`)
 }
 
-export const resolveModule = async (
-  specifier: string,
-  importer: string,
-  fileSystem: FileSystem,
-): Promise<string> => {
-  if (
-    builtInModulePattern.test(specifier) ||
-    /^[A-Za-z][A-Za-z\d+.-]*:/.test(specifier)
-  ) {
+export const resolveModule = async (specifier: string, importer: string, fileSystem: FileSystem): Promise<string> => {
+  if (builtInModulePattern.test(specifier) || /^[A-Za-z][A-Za-z\d+.-]*:/.test(specifier)) {
     throw new Error(`Module ${specifier} is not available in the sandbox`)
   }
   if (specifier.startsWith('.') || specifier.startsWith('/')) {
-    const path = normalizePath(
-      specifier.startsWith('/')
-        ? specifier
-        : join(dirname(importer), specifier),
-    )
-    const resolved = await resolveAsPath(path, fileSystem, [
-      'browser',
-      'import',
-      'require',
-      'default',
-    ])
+    const path = normalizePath(specifier.startsWith('/') ? specifier : join(dirname(importer), specifier))
+    const resolved = await resolveAsPath(path, fileSystem, ['browser', 'import', 'require', 'default'])
     if (resolved) {
       return resolved
     }
     throw new Error(`Cannot resolve ${specifier} from ${importer}`)
   }
   const { packageName, subpath } = splitPackageSpecifier(specifier)
-  const packageRoot = await findPackageRoot(
-    packageName,
-    dirname(importer),
-    fileSystem,
-  )
+  const packageRoot = await findPackageRoot(packageName, dirname(importer), fileSystem)
   if (!packageRoot) {
     throw new Error(`Cannot find package ${packageName} from ${importer}`)
   }
@@ -302,10 +225,7 @@ export interface TransformedModule {
   readonly source: string
 }
 
-export type TransformModule = (
-  source: string,
-  filename: string,
-) => Promise<TransformedModule>
+export type TransformModule = (source: string, filename: string) => Promise<TransformedModule>
 
 interface CachedModule {
   readonly input: string
@@ -329,11 +249,7 @@ const deleteCachedModule = (filename: string): void => {
   cache.codeUnits -= cached.size
 }
 
-const getTransformedModule = async (
-  source: string,
-  filename: string,
-  transformModule: TransformModule,
-): Promise<TransformedModule> => {
+const getTransformedModule = async (source: string, filename: string, transformModule: TransformModule): Promise<TransformedModule> => {
   const cached = cache.modules.get(filename)
   if (cached?.input === source) {
     cache.modules.delete(filename)
@@ -345,18 +261,9 @@ const getTransformedModule = async (
   // A concurrent build may have cached this file while the worker was busy.
   deleteCachedModule(filename)
   const size =
-    filename.length +
-    source.length +
-    transformed.source.length +
-    transformed.dependencies.reduce(
-      (sum, specifier) => sum + specifier.length,
-      0,
-    )
+    filename.length + source.length + transformed.source.length + transformed.dependencies.reduce((sum, specifier) => sum + specifier.length, 0)
   if (size > maximumCachedCodeUnits) return transformed
-  while (
-    cache.modules.size >= maximumCachedModules ||
-    cache.codeUnits + size > maximumCachedCodeUnits
-  ) {
+  while (cache.modules.size >= maximumCachedModules || cache.codeUnits + size > maximumCachedCodeUnits) {
     const oldest = cache.modules.keys().next().value!
     deleteCachedModule(oldest)
   }
@@ -377,11 +284,7 @@ export const build = async (
     }
     // Read current contents and resolve imports every time. Only reuse the
     // parsing and transformation of identical source text.
-    const transformed = await getTransformedModule(
-      await fileSystem.readFile(id),
-      id,
-      transformModule,
-    )
+    const transformed = await getTransformedModule(await fileSystem.readFile(id), id, transformModule)
     const dependencies: Record<string, string> = Object.create(null)
     modules.set(id, {
       dependencies,

@@ -4,12 +4,10 @@ import * as PrettierModuleId from '../PrettierModuleId/PrettierModuleId.ts'
 
 declare const PRETTIER_PATH_PREFIX: string | undefined
 
-const pathPrefix =
-  typeof PRETTIER_PATH_PREFIX === 'string'
-    ? PRETTIER_PATH_PREFIX
-    : '../../../../../node_modules/prettier'
+const pathPrefix = typeof PRETTIER_PATH_PREFIX === 'string' ? PRETTIER_PATH_PREFIX : '../../../../../node_modules/prettier'
 
-const loadInternal = (moduleId: number): Promise<any> => {
+// Dynamic imports of the bundled Prettier files are untyped until the caller narrows them.
+const loadInternal = (moduleId: number): Promise<unknown> => {
   switch (moduleId) {
     case PrettierModuleId.PluginAcorn:
       return import(`${pathPrefix}/plugins/acorn.mjs`)
@@ -44,16 +42,14 @@ const loadInternal = (moduleId: number): Promise<any> => {
   }
 }
 
-export const load = async (moduleId: number): Promise<any> => {
+export const load = async (moduleId: number): Promise<unknown> => {
   const module = await loadInternal(moduleId)
-  // @ts-ignore
-  if (module.default) {
-    // @ts-ignore
+  if (typeof module === 'object' && module !== null && 'default' in module && module.default) {
     return module.default
   }
   return module
 }
 
-export const loadAll = (moduleIds: readonly number[]): Promise<any[]> => {
+export const loadAll = (moduleIds: readonly number[]): Promise<unknown[]> => {
   return Promise.all(moduleIds.map(load))
 }

@@ -2,8 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'prettier.format-typescript-satisfies'
 
-const input =
-  "const routes={home:'/',settings:'/settings'}satisfies Record<string,string>"
+const input = "const routes={home:'/',settings:'/settings'}satisfies Record<string,string>"
 const expected = `const routes = { home: "/", settings: "/settings" } satisfies Record<
   string,
   string

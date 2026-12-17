@@ -19,9 +19,7 @@ export const label = 'Prettier'
 
 export const languageId = 'css'
 
-export const format = async (
-  textDocument: TextDocument,
-): Promise<readonly TextEdit[]> => {
+export const format = async (textDocument: TextDocument): Promise<readonly TextEdit[]> => {
   const { uri } = textDocument
   const { text } = textDocument
   const start = performance.now()

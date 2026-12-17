@@ -4,6 +4,8 @@ import { join } from 'node:path'
 
 const extensionRoot = join(import.meta.dirname, '..')
 
+// The tests only read nested properties, which toMatchObject and toEqual check at runtime.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- arbitrary JSON test fixtures
 const readJson = async (path: string): Promise<any> => {
   return JSON.parse(await readFile(path, 'utf8'))
 }
@@ -18,9 +20,7 @@ describe('package.json schema contribution', () => {
   })
 
   test('describes common boolean, integer, and enum options', async () => {
-    const schema = await readJson(
-      join(extensionRoot, 'schemas', 'package.schema.json'),
-    )
+    const schema = await readJson(join(extensionRoot, 'schemas', 'package.schema.json'))
     const { properties } = schema.properties.prettier
     expect(properties.semi).toMatchObject({ type: 'boolean' })
     expect(properties.singleQuote).toMatchObject({ type: 'boolean' })

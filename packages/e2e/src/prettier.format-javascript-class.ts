@@ -5,10 +5,7 @@ export const name = 'prettier.format-javascript-class'
 export const test: Test = async ({ Editor, FileSystem, Main }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
-  await FileSystem.writeFile(
-    `${tmpDir}/test.js`,
-    'class Counter{constructor(){this.value=0}increment(){this.value++}}',
-  )
+  await FileSystem.writeFile(`${tmpDir}/test.js`, 'class Counter{constructor(){this.value=0}increment(){this.value++}}')
   await Main.openUri(`${tmpDir}/test.js`)
 
   // act
