@@ -4,6 +4,8 @@ import { join } from 'node:path'
 
 const extensionRoot = join(import.meta.dirname, '..')
 
+// The tests only read nested properties, which toMatchObject and toEqual check at runtime.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- arbitrary JSON test fixtures
 const readJson = async (path: string): Promise<any> => {
   return JSON.parse(await readFile(path, 'utf8'))
 }

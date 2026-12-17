@@ -3,7 +3,12 @@ import type { TransformedModule } from '../NodeModuleGraph/NodeModuleGraph.ts'
 
 const workerUrl = new URL('formattingWorkerMain.js', import.meta.url).href
 
-export const createFormattingWorker = (create: typeof createRpc) => {
+interface FormattingWorker {
+  readonly format: (uri: string, content: string, options: Record<string, unknown>) => Promise<string>
+  readonly transformModule: (source: string, filename: string) => Promise<TransformedModule>
+}
+
+export const createFormattingWorker = (create: typeof createRpc): FormattingWorker => {
   let rpcPromise: ReturnType<typeof createRpc> | undefined
 
   const createInternal = async (): ReturnType<typeof createRpc> => {

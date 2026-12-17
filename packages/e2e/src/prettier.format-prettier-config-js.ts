@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'prettier.format-prettier-config-js'
 
+// Skipped: options from prettier.config.js are not applied yet; the default options are used.
 export const skip = 1
 
 export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main }) => {

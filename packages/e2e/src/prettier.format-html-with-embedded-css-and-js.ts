@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'prettier.format-html-with-embedded-css-and-js'
 
+// Skipped: embedded <script> and <style> contents are not formatted yet, so the output stays unchanged.
 export const skip = 1
 
 export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main }) => {

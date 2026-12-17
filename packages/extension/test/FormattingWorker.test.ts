@@ -1,14 +1,17 @@
+import type { createRpc as CreateRpc } from '@lvce-editor/api'
+import type { Rpc } from '@lvce-editor/rpc'
 import { expect, jest, test } from '@jest/globals'
 import { createFormattingWorker } from '../src/parts/FormattingWorker/FormattingWorker.ts'
 
-const invoke = jest.fn<(...args: any[]) => Promise<unknown>>()
-const createRpc = jest.fn<(...args: any[]) => Promise<any>>()
+const invoke = jest.fn<Rpc['invoke']>()
+const createRpc = jest.fn<typeof CreateRpc>()
 const { format, transformModule } = createFormattingWorker(createRpc)
 
 test('retries failed startup and shares the worker between concurrent requests', async () => {
   createRpc.mockRejectedValueOnce(new Error('startup failed'))
   await expect(format('/test.js', 'let x=1', {})).rejects.toThrow('startup failed')
-  createRpc.mockResolvedValue({ invoke })
+  // The worker only uses invoke.
+  createRpc.mockResolvedValue({ invoke } as Partial<Rpc> as Rpc)
   invoke.mockResolvedValueOnce('let x = 1;\n').mockResolvedValueOnce('let y = 2\n')
   await expect(Promise.all([format('/test.js', 'let x=1', {}), format('/other.js', 'let y=2', { semi: false })])).resolves.toEqual([
     'let x = 1;\n',

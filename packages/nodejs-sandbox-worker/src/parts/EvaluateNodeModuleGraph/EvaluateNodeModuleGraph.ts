@@ -18,8 +18,8 @@ const dirname = (path: string): string => {
 
 export const evaluate = (graph: NodeModuleGraph): Readonly<Record<string, unknown>> => {
   const modules = new Map(graph.modules.map((module) => [module.id, module]))
-  const cache = new Map<string, { exports: any }>()
-  const load = (id: string): any => {
+  const cache = new Map<string, { exports: unknown }>()
+  const load = (id: string): unknown => {
     const cached = cache.get(id)
     if (cached) {
       return cached.exports
@@ -28,7 +28,7 @@ export const evaluate = (graph: NodeModuleGraph): Readonly<Record<string, unknow
     if (!definition) {
       throw new Error(`Module ${id} is missing from the graph`)
     }
-    const module = {
+    const module: { exports: unknown } = {
       exports: {},
     }
     cache.set(id, module)

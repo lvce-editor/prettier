@@ -97,9 +97,11 @@ const loadValue = async <T>(entry: Entry<T>, load: () => Promise<T>): Promise<T>
     try {
       result = await promise
     } catch (error) {
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- another caller can clear entry.loading while the promise is awaited
       if (entry.loading?.promise === promise) entry.loading = undefined
       throw error
     }
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- the entry can be disabled while the promise is awaited
     if (entry.disabled) return load()
     if (entry.generation === generation) {
       entry.value = { result }

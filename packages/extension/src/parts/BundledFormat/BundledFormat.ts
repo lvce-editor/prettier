@@ -1,3 +1,4 @@
+import type { Plugin } from 'prettier'
 import * as PluginModule from '../PluginModule/PluginModule.ts'
 import * as Prettier from '../Prettier/Prettier.ts'
 import * as PrettierModule from '../PrettierModule/PrettierModule.ts'
@@ -8,6 +9,6 @@ export const format = async (uri: string, content: string, options: Record<strin
   return Prettier.format(content, {
     ...options,
     parser,
-    plugins: pluginInstances,
+    plugins: pluginInstances as Plugin[],
   })
 }

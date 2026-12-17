@@ -9,7 +9,7 @@ export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Wo
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/.prettierignore`, `ignored.js`)
   await FileSystem.writeFile(`${tmpDir}/ignored.js`, `let  x=1`)
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(`${tmpDir}/ignored.js`)
 
   // act

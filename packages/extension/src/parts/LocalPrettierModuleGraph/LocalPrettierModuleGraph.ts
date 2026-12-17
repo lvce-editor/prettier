@@ -251,10 +251,9 @@ export const load = async (
     const prettierEntry = await resolvePrettierEntry(packageRoot, fileSystem)
     const config = await configCache.get(watchUri, () => findConfig(normalizedFilePath, fileSystem))
     const { parser, plugins } = getBundledPluginDefinition(normalizedFilePath)
-    const pluginEntries: string[] = []
-    for (const specifier of getConfiguredPluginSpecifiers(config.value)) {
-      pluginEntries.push(await NodeModuleGraph.resolveModule(specifier, config.path || filePath, fileSystem))
-    }
+    const pluginEntries = await Array.fromAsync(getConfiguredPluginSpecifiers(config.value), (specifier) =>
+      NodeModuleGraph.resolveModule(specifier, config.path || filePath, fileSystem),
+    )
     for (const pluginId of plugins) {
       const pluginName = pluginNames[pluginId]
       if (!pluginName) {
