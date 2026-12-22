@@ -13,7 +13,7 @@ test('retries failed startup and shares the worker between concurrent requests',
   // The worker only uses invoke.
   createRpc.mockResolvedValue({ invoke } as Partial<Rpc> as Rpc)
   invoke.mockResolvedValueOnce('let x = 1;\n').mockResolvedValueOnce('let y = 2\n')
-  await expect(Promise.all([format('/test.js', 'let x=1', {}), format('/other.js', 'let y=2', { semi: false })])).resolves.toEqual([
+  await expect(Promise.all([format('/test.js', 'let x=1', {}), format('/other.js', 'let y=2', { semi: false })])).resolves.toStrictEqual([
     'let x = 1;\n',
     'let y = 2\n',
   ])

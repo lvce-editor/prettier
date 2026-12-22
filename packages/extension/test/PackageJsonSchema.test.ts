@@ -25,6 +25,6 @@ describe('package.json schema contribution', () => {
     expect(properties.semi).toMatchObject({ type: 'boolean' })
     expect(properties.singleQuote).toMatchObject({ type: 'boolean' })
     expect(properties.printWidth).toMatchObject({ minimum: 0, type: 'integer' })
-    expect(properties.trailingComma.enum).toEqual(['all', 'es5', 'none'])
+    expect(properties.trailingComma.enum).toStrictEqual(['all', 'es5', 'none'])
   })
 })

@@ -58,7 +58,7 @@ test('isIgnored reads ignore files through the file system worker', async () => 
   })
 
   expect(await PrettierIgnore.isIgnored('memfs:///workspace/ignored.js')).toBe(true)
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['FileSystem.readFile', 'memfs:///.prettierignore'],
     ['FileSystem.readFile', 'memfs:///workspace/.prettierignore'],
   ])
@@ -142,11 +142,11 @@ test('dirname returns root parent', () => {
 })
 
 test('getAncestorDirectories returns absolute ancestors', () => {
-  expect(getAncestorDirectories('/workspace/src')).toEqual(['/', '/workspace', '/workspace/src'])
+  expect(getAncestorDirectories('/workspace/src')).toStrictEqual(['/', '/workspace', '/workspace/src'])
 })
 
 test('getAncestorDirectories returns relative ancestors', () => {
-  expect(getAncestorDirectories('workspace/src')).toEqual(['workspace', 'workspace/src'])
+  expect(getAncestorDirectories('workspace/src')).toStrictEqual(['workspace', 'workspace/src'])
 })
 
 test('join handles root directory', () => {

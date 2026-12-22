@@ -50,7 +50,7 @@ test('watches all search ancestors before discovery and reuses discovery for sma
   expect(await cache.get('file:///workspace/src/other.js', load)).toBe(1)
   expect(load).toHaveBeenCalledTimes(1)
   expect(watch).toHaveBeenCalledTimes(1)
-  expect(watch.mock.calls[0][1]).toEqual({
+  expect(watch.mock.calls[0][1]).toStrictEqual({
     childNames: ['.prettierrc', 'package.json', 'src', 'workspace'],
     recursive: false,
     roots: ['file:///workspace/src/', 'file:///workspace/', 'file:///'],
@@ -169,7 +169,7 @@ test('a repeated local formatting load avoids configuration stats and reads and 
     exists.mockClear()
     readFile.mockClear()
     const second = await graph.load('/workspace/src/test.js', fs, 'file://', uri, transform)
-    expect(second).toEqual(first)
+    expect(second).toStrictEqual(first)
     expect(exists.mock.calls.filter(([path]) => path.includes('prettierrc') || path.includes('prettier.config'))).toHaveLength(0)
     expect(readFile.mock.calls.some(([path]) => path === '/workspace/.prettierrc')).toBe(false)
     files['/workspace/src/.prettierrc'] = '{"semi":true}'
@@ -196,6 +196,6 @@ test('concurrent formatting requests share in-flight discovery', async () => {
   const second = cache.get(uri, load)
   while (load.mock.calls.length === 0) await Promise.resolve()
   deferred.resolve(1)
-  expect(await Promise.all([first, second])).toEqual([1, 1])
+  expect(await Promise.all([first, second])).toStrictEqual([1, 1])
   expect(load).toHaveBeenCalledTimes(1)
 })

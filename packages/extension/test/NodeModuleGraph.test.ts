@@ -82,10 +82,10 @@ export default { plugin, value }`,
     fileSystem,
   )
 
-  expect(graph.entries).toEqual({
+  expect(graph.entries).toStrictEqual({
     config: '/workspace/prettier.config.js',
   })
-  expect(graph.modules.map((module) => module.id).toSorted((left, right) => left.localeCompare(right))).toEqual([
+  expect(graph.modules.map((module) => module.id).toSorted((left, right) => left.localeCompare(right))).toStrictEqual([
     '/workspace/node_modules/plugin/index.cjs',
     '/workspace/prettier.config.js',
     '/workspace/value.js',
@@ -169,13 +169,13 @@ test('build reuses parsing for unchanged files and resolves changed dependencies
   try {
     const first = await build(entries, fileSystem)
     expect(parse).toHaveBeenCalledTimes(2)
-    expect(await build(entries, fileSystem)).toEqual(first)
+    expect(await build(entries, fileSystem)).toStrictEqual(first)
     expect(parse).toHaveBeenCalledTimes(2)
 
     files[entry] = 'module.exports = require("./replacement.cjs")'
     const changed = await build(entries, fileSystem)
     expect(parse).toHaveBeenCalledTimes(4)
-    expect(changed.modules).toEqual([
+    expect(changed.modules.map((module) => ({ ...module, dependencies: { ...module.dependencies } }))).toStrictEqual([
       {
         dependencies: { './replacement.cjs': replacement },
         id: entry,

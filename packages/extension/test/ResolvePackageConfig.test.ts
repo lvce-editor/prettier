@@ -14,12 +14,12 @@ for (const root of ['/sample', 'memfs:///sample', 'memfs://workspace/sample', 'f
         throw new Error('File not found')
       },
     })
-    expect(await resolvePackageConfig(`${root}/src/main.ts`)).toEqual({
+    expect(await resolvePackageConfig(`${root}/src/main.ts`)).toStrictEqual({
       printWidth: 150,
       semi: false,
       singleQuote: true,
     })
-    expect(mockRpc.invocations).toEqual([
+    expect(mockRpc.invocations).toStrictEqual([
       ['FileSystem.readFile', `${root}/src/package.json`],
       ['FileSystem.readFile', `${root}/package.json`],
     ])
@@ -34,11 +34,11 @@ test('uses the nearest configuration and reads updated settings on the next form
       throw new Error('Unexpected parent lookup')
     },
   })
-  expect(await resolvePackageConfig('memfs:///sample/src/main.ts')).toEqual({
+  expect(await resolvePackageConfig('memfs:///sample/src/main.ts')).toStrictEqual({
     semi: false,
   })
   semi = true
-  expect(await resolvePackageConfig('memfs:///sample/src/main.ts')).toEqual({
+  expect(await resolvePackageConfig('memfs:///sample/src/main.ts')).toStrictEqual({
     semi: true,
   })
   expect(mockRpc.invocations).toHaveLength(2)
@@ -48,7 +48,7 @@ test('continues past packages without Prettier settings', async () => {
   using mockRpc = FileSystemWorker.registerMockRpc({
     'FileSystem.readFile': async (uri: string) => (uri === 'memfs:///sample/package.json' ? '{"prettier":{"semi":false}}' : '{"name":"nested"}'),
   })
-  expect(await resolvePackageConfig('memfs:///sample/src/main.ts')).toEqual({
+  expect(await resolvePackageConfig('memfs:///sample/src/main.ts')).toStrictEqual({
     semi: false,
   })
   expect(mockRpc.invocations).toHaveLength(2)
@@ -60,8 +60,8 @@ test('uses defaults when no package provides settings', async () => {
       throw new Error('File not found')
     },
   })
-  expect(await resolvePackageConfig('memfs:///sample/main.ts')).toEqual({})
-  expect(mockRpc.invocations).toEqual([
+  expect(await resolvePackageConfig('memfs:///sample/main.ts')).toStrictEqual({})
+  expect(mockRpc.invocations).toStrictEqual([
     ['FileSystem.readFile', 'memfs:///sample/package.json'],
     ['FileSystem.readFile', 'memfs:///package.json'],
   ])
