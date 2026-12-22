@@ -43,8 +43,8 @@ export default { plugins: [plugin], semi: false }`,
     throw new Error(result.reason)
   }
   expect(result.request.configEntry).toBe('config')
-  expect(result.request.pluginEntries).toEqual(['plugin:0', 'plugin:1'])
-  expect(result.request.graph.modules.map((module) => module.id)).toEqual(
+  expect(result.request.pluginEntries).toStrictEqual(['plugin:0', 'plugin:1'])
+  expect(result.request.graph.modules.map((module) => module.id)).toStrictEqual(
     expect.arrayContaining([
       '/workspace/node_modules/prettier-plugin-example/index.cjs',
       '/workspace/prettier.config.js',
@@ -58,7 +58,7 @@ export default { plugins: [plugin], semi: false }`,
 test('returns unavailable without a workspace Prettier package', async () => {
   const result = await load('/workspace/test.js', createFileSystem({}))
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     reason: 'not found',
     status: 'unavailable',
   })
@@ -87,8 +87,8 @@ test('resolves configured plugins for an extension without a bundled parser', as
     throw new Error(result.reason)
   }
   expect(result.request.parser).toBeUndefined()
-  expect(result.request.pluginEntries).toEqual(['plugin:0'])
-  expect(result.request.graph.modules.map((module) => module.id)).toEqual(
+  expect(result.request.pluginEntries).toStrictEqual(['plugin:0'])
+  expect(result.request.graph.modules.map((module) => module.id)).toStrictEqual(
     expect.arrayContaining([`${pluginRoot}/index.cjs`, `${prettierRoot}/standalone.js`]),
   )
 })

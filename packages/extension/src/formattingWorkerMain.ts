@@ -8,9 +8,13 @@ const transformModule = async (source: string, filename: string): Promise<Transf
   return TransformModule.transformModule(source, filename)
 }
 
-await WebWorkerRpcClient.create({
-  commandMap: {
-    'Prettier.format': format,
-    'Prettier.transformModule': transformModule,
-  },
-})
+const main = async (): Promise<void> => {
+  await WebWorkerRpcClient.create({
+    commandMap: {
+      'Prettier.format': format,
+      'Prettier.transformModule': transformModule,
+    },
+  })
+}
+
+main()
