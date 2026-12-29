@@ -1,5 +1,6 @@
 import { getPreference } from '@lvce-editor/api'
 import type { OffsetBasedEdit } from '../OffsetBasedEdit/OffsetBasedEdit.ts'
+import * as FormatSettingsJson from '../FormatSettingsJson/FormatSettingsJson.ts'
 import * as FormattingWorker from '../FormattingWorker/FormattingWorker.ts'
 import * as LocalPrettier from '../LocalPrettier/LocalPrettier.ts'
 import * as MinimizeEdit from '../MinimizeEdit/MinimizeEdit.ts'
@@ -7,8 +8,27 @@ import * as OutputChannel from '../OutputChannel/OutputChannel.ts'
 import * as PrettierIgnore from '../PrettierIgnore/PrettierIgnore.ts'
 import * as ResolvePackageConfig from '../ResolvePackageConfig/ResolvePackageConfig.ts'
 
+const formatUserSettings = async (uri: string, content: string): Promise<OffsetBasedEdit | undefined> => {
+  try {
+    const edit = await FormatSettingsJson.formatSettingsJson(uri, content, {
+      formatText: FormattingWorker.format,
+      getPreference,
+    })
+    if (!edit) {
+      await OutputChannel.log(`skipped ${uri}: ${FormatSettingsJson.PreferenceKey} is disabled`)
+    }
+    return edit
+  } catch (error) {
+    await OutputChannel.log(`Failed to format ${uri}: ${error}`)
+    return undefined
+  }
+}
+
 // TODO should use languageId to get right formatter instead of path
 export const format = async (uri: string, content: string): Promise<OffsetBasedEdit | undefined> => {
+  if (FormatSettingsJson.isSettingsJsonUri(uri)) {
+    return formatUserSettings(uri, content)
+  }
   if (await PrettierIgnore.isIgnored(uri)) {
     await OutputChannel.log(`ignoring ${uri}`)
     return undefined
