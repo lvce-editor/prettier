@@ -107,6 +107,11 @@
       "type": "boolean",
       "default": true,
       "description": "Watch local configuration directories to reuse Prettier configuration discovery between formatting requests."
+    },
+    "prettier.formatSettingsJson": {
+      "type": "boolean",
+      "default": true,
+      "description": "Format the user settings file (settings.json) with Prettier using two-space indentation. Prettier configuration files are never used for it."
     }
   }
 }
